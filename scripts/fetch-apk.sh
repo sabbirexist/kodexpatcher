@@ -36,6 +36,11 @@ if ! retry 3 "${RETRY_DELAY:-10}" apkeep -a "${package}@${version}" -d apk-pure 
     || die "Could not download $package $version. APKPure may not have this version; pin another one (see docs/TROUBLESHOOTING.md)."
 fi
 
+{
+  apkeep --version
+  ls -la "$dest"
+  apkeep -l -a "$package" -d apk-pure
+} >&2 || true
 apk=$(find "$dest" -maxdepth 1 -type f \( -name '*.apk' -o -name '*.xapk' \) | head -1 || true)
 [ -n "$apk" ] || die "apkeep finished but no .apk/.xapk was found in $dest"
 unzip -tq "$apk" >/dev/null 2>&1 || die "Downloaded file is not a valid APK/XAPK archive: $apk"
