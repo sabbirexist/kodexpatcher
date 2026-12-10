@@ -1,124 +1,204 @@
-# YT Patch Builder
+<div align="center">
 
-[![Build](../../actions/workflows/build.yml/badge.svg)](../../actions/workflows/build.yml)
-[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<a id="top"></a>
 
-Automated pipeline that patches **YouTube** and **YouTube Music** with [Morphe](https://morphe.software) and publishes signed APKs to GitHub Releases whenever Morphe ships new patches. It runs entirely on GitHub Actions, so there is nothing to host.
+<img src="docs/assets/banner.svg" alt="YT Patch Builder" width="100%">
 
-> **Unofficial.** Not affiliated with Google or the Morphe project. Read the [disclaimer](#disclaimer) before publishing anything.
+### Auto-patched YouTube and YouTube Music, built by GitHub Actions
+
+[![Build](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml)
+[![CI](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+
+![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk&logoColor=white)
+![Bash](https://img.shields.io/badge/Bash-4.4+-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
+
+[![Download latest](https://img.shields.io/badge/Download-Latest_Release-red?style=for-the-badge&logo=github)](https://github.com/sabbirexist/kodexpatcher/releases/latest)
+
+[Features](#features) &nbsp;•&nbsp; [How it works](#how-it-works) &nbsp;•&nbsp; [Quick start](#quick-start) &nbsp;•&nbsp; [Configuration](#configuration) &nbsp;•&nbsp; [Install](#installation) &nbsp;•&nbsp; [Disclaimer](#disclaimer)
+
+</div>
+
+---
+
+> [!IMPORTANT]
+> Unofficial project. Not affiliated with Google or Morphe. Read the [disclaimer](#disclaimer) before publishing anything.
+
+An automated pipeline that patches **YouTube** and **YouTube Music** with [Morphe](https://morphe.software) and publishes signed APKs to GitHub Releases when Morphe ships new patches. Nothing to host.
+
+<div align="center">
+
+| YouTube | YouTube Music |
+|:---:|:---:|
+| Ad hiding, SponsorBlock, background playback | Ad hiding, SponsorBlock, background playback |
+| [**Download**](https://github.com/sabbirexist/kodexpatcher/releases/latest) | [**Download**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
+
+</div>
 
 ## Features
 
-- **Hands-off updates**: checks for new Morphe patches every 6 hours and only builds when something changed.
-- **Right app version, automatically**: asks the patches which YouTube / YouTube Music version they target and fetches exactly that stock APK. Pin versions when you need to.
-- **Stable signing identity**: every release is signed with your own key, so new builds install over old ones.
-- **Verifiable output**: releases ship a `SHA256SUMS` file, and build logs are kept as workflow artifacts.
-- **Config-driven**: apps, CPU architecture, release channel (stable or dev) and per-app patch options live in plain JSON.
-- **Runs locally too**: the same scripts power `make build`.
-- **Tested**: stub-based smoke tests run in CI without network access.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**Hands-off updates**<br>
+Checks for new Morphe patches every 6 hours and builds only when needed.
+
+</td>
+<td width="50%" valign="top">
+
+**Smart version selection**<br>
+Picks the first patch-supported version that APKPure actually offers.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Stable signing**<br>
+Signed with your own key, so new builds install over old ones.
+
+</td>
+<td valign="top">
+
+**Verifiable output**<br>
+Releases include `SHA256SUMS`; build logs are kept as artifacts.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+**Config-driven**<br>
+Apps, architecture, channel and patch options live in JSON.
+
+</td>
+<td valign="top">
+
+**Tested and portable**<br>
+Offline smoke tests in CI; the same scripts run locally.
+
+</td>
+</tr>
+</table>
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Schedule or manual run] --> B{New Morphe patches?}
-  B -- no --> Z[Exit]
-  B -- yes --> C[Download Morphe CLI + patches]
-  C --> D[Detect supported app version]
+  A([Schedule / Manual]) --> B{New patches?}
+  B -- no --> Z([Exit])
+  B -- yes --> C[Morphe CLI + patches]
+  C --> D[Select app version]
   D --> E[Fetch stock APK]
   E --> F[Patch and sign]
-  F --> G[Publish GitHub release]
+  F --> G([GitHub release])
 ```
 
 ## Quick start
 
-You need a GitHub account and the [GitHub CLI](https://cli.github.com) (`gh auth login`), plus a JDK for the keystore step.
+> [!NOTE]
+> Requires a GitHub account, the [GitHub CLI](https://cli.github.com) (`gh auth login`) and a JDK for the keystore step.
 
 ```bash
+# 1. Create a private repository
 git init -b main && git add . && git commit -m "Initial commit"
-gh repo create yt-patch-builder --private --source . --push   # private is recommended, see Disclaimer
-./scripts/gen-keystore.sh --upload                            # one-time signing key + Actions secrets
-gh workflow run build.yml                                     # first build; later ones run on schedule
+gh repo create yt-patch-builder --private --source . --push
+
+# 2. Create the signing key and upload Actions secrets (one time)
+./scripts/gen-keystore.sh --upload
+
+# 3. Run the first build
+gh workflow run build.yml
 ```
 
-When the run finishes, your APKs are on the repository's **Releases** page. Full walkthrough: [docs/SETUP.md](docs/SETUP.md).
+APKs appear on the **Releases** page. Full walkthrough: [docs/SETUP.md](docs/SETUP.md).
 
-## Repository layout
+> [!WARNING]
+> Back up `release.p12` and its password. Without them you cannot update installed builds.
 
-```text
-.
-├── .github/
-│   ├── workflows/
-│   │   ├── build.yml            # scheduled build + release
-│   │   └── ci.yml               # config validation, ShellCheck, smoke tests
-│   ├── ISSUE_TEMPLATE/          # bug report form
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── dependabot.yml           # keeps GitHub Actions versions current
-├── config/
-│   ├── apps.json                # apps, arch, channel, sources
-│   └── options/                 # optional per-app Morphe options files
-├── docs/
-│   ├── SETUP.md                 # step-by-step setup and installing the APKs
-│   ├── CONFIGURATION.md         # every setting and environment variable
-│   └── TROUBLESHOOTING.md
-├── scripts/
-│   ├── build.sh                 # orchestrates detect -> fetch -> patch
-│   ├── resolve-release.sh       # latest Morphe release + "already built?" check
-│   ├── fetch-tools.sh           # Morphe CLI + patches bundle
-│   ├── detect-version.sh        # supported app version via list-versions
-│   ├── fetch-apk.sh             # stock APK via apkeep
-│   ├── patch-app.sh             # patch + sign one APK
-│   ├── publish.sh               # GitHub release with checksums
-│   ├── gen-keystore.sh          # signing key helper
-│   ├── options-create.sh        # generate a patch options file
-│   ├── install-apkeep.sh
-│   ├── config.py                # config reader/validator used by the scripts
-│   └── lib.sh                   # shared helpers
-├── tests/                       # smoke tests with stubbed gh/java/apkeep
-├── CHANGELOG.md  CONTRIBUTING.md  SECURITY.md  LICENSE  Makefile
-```
+## Configuration
 
-## Local builds
+Everything lives in [`config/apps.json`](config/apps.json).
 
-Requirements: bash 4.4+, Java 21, Python 3, `gh` (logged in), `unzip`, and apkeep (`make apkeep` installs it).
+| Goal | How |
+|:--|:--|
+| Pin a stock version | Run the workflow with `pins` = `youtube=<version>`, or set the `PINS` variable |
+| 32-bit devices | `"arch": "armeabi-v7a"` |
+| Follow dev builds | `"channel": "dev"` |
+| Choose patches | `make options APP=youtube`, edit the JSON, commit |
+| Skip an app | `"enabled": false` |
+
+Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
+
+## Installation
+
+1. Non-root devices: install **ReVanced GmsCore** or **Morphe MicroG-RE**.
+2. Download the APK from the [latest release](https://github.com/sabbirexist/kodexpatcher/releases/latest).
+3. Open it and allow installation.
+
+More: [install guide](docs/SETUP.md#installing-on-your-phone) · [troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Development
+
+<details>
+<summary><b>Local builds</b></summary>
+<br>
+
+Requires bash 4.4+, Java 21, Python 3, `gh` (logged in), `unzip` and apkeep (`make apkeep`).
 
 ```bash
 export KEYSTORE_FILE=./release.p12 KEYSTORE_PASSWORD='your-password'
 make build               # all enabled apps -> dist/
-make build APP=youtube   # a single app
+make build APP=youtube   # one app
 make help                # all targets
 ```
 
-Without `KEYSTORE_FILE`, local builds fall back to Morphe's throwaway key and the script warns you; never publish those.
+Without `KEYSTORE_FILE`, builds use Morphe's throwaway key. Never publish those.
 
-## Configuration
+</details>
 
-Everything lives in [`config/apps.json`](config/apps.json). Common tweaks:
+<details>
+<summary><b>Repository layout</b></summary>
+<br>
 
-| Goal | How |
-| --- | --- |
-| Pin a stock version | Run the workflow with `pins` = `youtube=21.30.216`, or set the repo variable `PINS` |
-| 32-bit devices | Set `"arch": "armeabi-v7a"` |
-| Follow Morphe dev builds | Set `"channel": "dev"` |
-| Choose which patches apply | `make options APP=youtube`, edit the JSON, commit it |
-| Skip an app | Set `"enabled": false` on it |
+```text
+.
+├── .github/          workflows, templates, Dependabot
+├── config/           apps.json and patch options
+├── docs/             setup, configuration, troubleshooting
+├── scripts/
+│   ├── build.sh            orchestrates the build
+│   ├── resolve-release.sh  checks for new patches
+│   ├── fetch-tools.sh      Morphe CLI and patches
+│   ├── detect-version.sh   selects the app version
+│   ├── fetch-apk.sh        downloads the stock APK
+│   ├── patch-app.sh        patches and signs
+│   └── publish.sh          creates the release
+└── tests/            offline smoke tests
+```
 
-See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for the full reference.
-
-## Installing the patched apps
-
-Non-root devices need **ReVanced GmsCore** or **Morphe MicroG-RE** installed first, then the APK from the release. Details and update options are in [docs/SETUP.md](docs/SETUP.md#installing-on-your-phone).
+</details>
 
 ## Disclaimer
 
-This repository contains only build tooling. It ships no Google or Morphe code and no APKs; those are produced by your own workflow runs.
+This repository contains only build tooling. It ships no Google or Morphe code and no APKs.
 
-- Patched versions of proprietary apps may violate the apps' terms of service or local law. You are responsible for how you use and distribute them.
-- Publishing patched Google apps in a **public** repository can lead to takedown notices. Keep the repo **private** unless you know what you are doing.
-- Stock APKs come from a third-party mirror (APKPure) and are not signature-checked by this project.
+- Patched proprietary apps may violate terms of service or local law. You are responsible for use and distribution.
+- Publishing patched Google apps in a public repository can lead to takedowns. Keep it private.
+- Stock APKs come from a third-party mirror (APKPure) and are **not** signature-checked.
 - No warranty. Use at your own risk.
 
 ## License
 
-The code in this repository is released under the [MIT License](LICENSE). Morphe (CLI and patches) is licensed separately under GPL-3.0 and is downloaded at build time, not distributed here. All product names belong to their respective owners.
+Code is released under the [MIT License](LICENSE). Morphe is licensed separately under GPL-3.0 and downloaded at build time. Product names belong to their owners.
+
+---
+
+<div align="center">
+
+[Contributing](CONTRIBUTING.md) &nbsp;•&nbsp; [Security](SECURITY.md) &nbsp;•&nbsp; [Changelog](CHANGELOG.md) &nbsp;•&nbsp; [Back to top](#top)
+
+</div>
