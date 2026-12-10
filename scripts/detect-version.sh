@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Asks the patches bundle which app version it targets and prints it.
-# The raw `list-versions` output goes to stderr (and .work/logs) for debugging.
+# Prints the first patch-supported version that APKPure actually offers.
 #
 # Usage: scripts/detect-version.sh <package> <version-regex>
 set -euo pipefail
@@ -16,4 +15,18 @@ mkdir -p "$LOG_DIR"
 raw="$LOG_DIR/versions-$package.txt"
 
 java -jar "$CLI_JAR" list-versions --patches "$MPP" -f "$package" 2>&1 | tee "$raw" >&2
-grep -oE "$regex" "$raw" | head -1 || true
+mapfile -t supported < <(grep -oE "$regex" "$raw" | awk '!seen[$0]++')
+[ "${#supported[@]}" -gt 0 ] || die "Patches list no versions for $package"
+
+listing=$(retry 3 "${RETRY_DELAY:-10}" apkeep -l -a "$package" -d apk-pure) \
+  || die "Could not list APKPure versions for $package"
+available=$(sed -n 's/^| //p' <<< "$listing" | tr ',' '\n' | tr -d ' \r')
+
+for v in "${supported[@]}"; do
+  if grep -qxF -- "$v" <<< "$available"; then
+    printf '%s\n' "$v"
+    exit 0
+  fi
+  warn "$package $v is not on APKPure, trying the next supported version"
+done
+die "APKPure has none of the supported versions of $package"

@@ -1,17 +1,5 @@
 #!/usr/bin/env bash
-
-# apkeep requires an explicit opt-in for APKPure
-apkeep() {
-  local args=() found=0 prev="" a
-  for a in "$@"; do
-    if [[ $prev == -o ]]; then a="acknowledge_dangers=true,$a"; found=1; fi
-    args+=("$a"); prev=$a
-  done
-  (( found )) || args=(-o acknowledge_dangers=true "${args[@]}")
-  command apkeep "${args[@]}"
-}
-# Downloads a specific stock app version from APKPure via apkeep and prints the
-# path of the downloaded .apk/.xapk on stdout (everything else goes to stderr).
+# Downloads a stock app version from APKPure and prints the file path on stdout.
 #
 # Usage: scripts/fetch-apk.sh <app-id> <package> <version>
 set -euo pipefail
@@ -30,20 +18,16 @@ rm -rf "$dest"
 mkdir -p "$dest"
 
 info "Downloading $package $version ($arch) from APKPure"
-if ! retry 3 "${RETRY_DELAY:-10}" apkeep -a "${package}@${version}" -d apk-pure -o "arch=${arch}" "$dest" >&2; then
+if ! retry 3 "${RETRY_DELAY:-10}" apkeep -a "${package}@${version}" -d apk-pure \
+    -o "acknowledge_dangers=true,arch=${arch}" "$dest" >&2; then
   warn "Download with arch filter failed, retrying without it"
-  retry 3 "${RETRY_DELAY:-10}" apkeep -a "${package}@${version}" -d apk-pure "$dest" >&2 \
-    || die "Could not download $package $version. APKPure may not have this version; pin another one (see docs/TROUBLESHOOTING.md)."
+  retry 3 "${RETRY_DELAY:-10}" apkeep -a "${package}@${version}" -d apk-pure \
+    -o acknowledge_dangers=true "$dest" >&2 || die "Could not download $package $version"
 fi
 
-{
-  apkeep --version
-  ls -la "$dest"
-  apkeep -l -a "$package" -d apk-pure
-} >&2 || true
 apk=$(find "$dest" -maxdepth 1 -type f \( -name '*.apk' -o -name '*.xapk' \) | head -1 || true)
-[ -n "$apk" ] || die "apkeep finished but no .apk/.xapk was found in $dest"
-unzip -tq "$apk" >/dev/null 2>&1 || die "Downloaded file is not a valid APK/XAPK archive: $apk"
+[ -n "$apk" ] || die "No file saved: APKPure may not have $package $version"
+unzip -tq "$apk" >/dev/null 2>&1 || die "Not a valid APK/XAPK archive: $apk"
 
 info "Downloaded $(basename "$apk") ($(du -h "$apk" | cut -f1))"
 info "sha256: $(sha256 "$apk" | cut -d' ' -f1)"

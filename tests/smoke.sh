@@ -49,7 +49,7 @@ assert_file "$DIST_DIR/SHA256SUMS" "build: checksums written"
 (cd "$DIST_DIR" && if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi) >/dev/null \
   || fail "SHA256SUMS does not verify"
 pass "build: checksums verify"
-assert_log "apkeep -a com.google.android.youtube@21.30.216 -d apk-pure -o arch=arm64-v8a" "build: fetched pinned-by-patches YouTube version"
+assert_log "apkeep -a com.google.android.youtube@21.30.216 -d apk-pure -o acknowledge_dangers=true,arch=arm64-v8a" "build: fetched pinned-by-patches YouTube version"
 assert_log "--striplibs arm64-v8a" "build: native libs stripped to configured arch"
 assert_log "--keystore $KEYSTORE_FILE" "build: signed with provided keystore"
 [ ! -e "$WORK_DIR/tools/patches-1.0.0-sources.mpp" ] || fail "sources bundle should have been removed"
@@ -80,6 +80,11 @@ CONFIG_FILE="$tmp/config.json" "$ROOT/scripts/build.sh" >/dev/null 2>&1
 assert_file "$DIST_DIR/youtube-21.30.216-arm64-v8a.apk" "disabled: enabled app built"
 [ ! -e "$DIST_DIR/youtube-music-9.30.53-arm64-v8a.apk" ] || fail "disabled app was built"
 pass "disabled: disabled app skipped"
+
+# auto: skip versions APKPure lacks ------------------------------------------
+reset
+STUB_VERSIONS="21.29.100" "$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
+assert_file "$DIST_DIR/youtube-21.29.100-arm64-v8a.apk" "auto: falls back to available version"
 
 # 7. CI refuses to sign with a throwaway key ----------------------------------
 reset
