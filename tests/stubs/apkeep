@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Test stub for apkeep: "downloads" a tiny valid zip named after the package.
+echo "apkeep $*" >> "${STUB_LOG:?}"
+spec="" dest="" has_arch=false
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -a) spec=$2; shift 2 ;;
+    -d) shift 2 ;;
+    -o) has_arch=true; shift 2 ;;
+    *) dest=$1; shift ;;
+  esac
+done
+if [ "$has_arch" = true ] && [ "${STUB_FAIL_ARCH:-0}" = "1" ]; then exit 1; fi
+pkg=${spec%@*}
+mkdir -p "$dest"
+python3 - "$dest/$pkg.apk" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("AndroidManifest.xml", "stub")
+PY

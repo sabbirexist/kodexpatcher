@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Validate config
+        run: python3 scripts/config.py --file config/apps.json validate
+
+      - name: ShellCheck
+        run: shellcheck -x -S warning scripts/*.sh tests/smoke.sh tests/stubs/*
+
+      - name: Smoke tests
+        run: bash tests/smoke.sh

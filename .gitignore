@@ -1,0 +1,22 @@
+# Build output
+.work/
+dist/
+
+# Signing material - never commit
+*.p12
+*.pfx
+*.jks
+*.bks
+*.keystore
+
+# Morphe CLI scratch/data
+morphe-data/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+__pycache__/
