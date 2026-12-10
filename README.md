@@ -2,9 +2,9 @@
 
 <a id="top"></a>
 
-<img src="docs/assets/banner.svg" alt="YT Patch Builder" width="100%">
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=17&pause=1800&color=FF0000&center=true&vCenter=true&width=520&height=30&lines=Auto-patched+YouTube+%26+YouTube+Music;Built+by+Kodex;Signed+APKs%2C+nothing+to+host" alt="YT Patch Builder" width="100%">
 
-### Auto-patched YouTube and YouTube Music, built by GitHub Actions
+### Auto-patched YouTube and YouTube Music, built by Kodex
 
 [![Build](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml)
 [![CI](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml)
