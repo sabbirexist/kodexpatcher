@@ -1,4 +1,15 @@
 #!/usr/bin/env bash
+
+# apkeep requires an explicit opt-in for APKPure
+apkeep() {
+  local args=() found=0 prev="" a
+  for a in "$@"; do
+    if [[ $prev == -o ]]; then a="acknowledge_dangers=true,$a"; found=1; fi
+    args+=("$a"); prev=$a
+  done
+  (( found )) || args=(-o acknowledge_dangers=true "${args[@]}")
+  command apkeep "${args[@]}"
+}
 # Downloads a specific stock app version from APKPure via apkeep and prints the
 # path of the downloaded .apk/.xapk on stdout (everything else goes to stderr).
 #
