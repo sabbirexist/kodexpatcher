@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Prints the first patch-supported version that APKMirror actually has.
 #
-# Usage: scripts/detect-version.sh <package> <version-regex> <apkmirror-org> <apkmirror-repo>
+# Usage: scripts/detect-ver.sh <package> <version-regex> <apkmirror-org> <apkmirror-repo>
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd python3 curl
 
-[ $# -eq 4 ] || die "Usage: detect-version.sh <package> <version-regex> <apkmirror-org> <apkmirror-repo>"
+[ $# -eq 4 ] || die "Usage: detect-ver.sh <package> <version-regex> <apkmirror-org> <apkmirror-repo>"
 package=$1
 regex=$2
 org=$3

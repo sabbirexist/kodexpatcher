@@ -25,7 +25,7 @@ pin_for() {
 }
 
 if [ "${CI:-}" = "true" ] && [ -z "${KEYSTORE_FILE:-}" ]; then
-  die "No signing key: set KEYSTORE_FILE and KEYSTORE_PASSWORD (see docs/SETUP.md)."
+  die "No signing key: set KEYSTORE_FILE and KEYSTORE_PASSWORD (see docs/SETUPGUIDE.md)."
 fi
 
 mkdir -p "$LOG_DIR" "$DIST_DIR"
@@ -53,7 +53,7 @@ for id in "${ids[@]}"; do
   group_start "$name"
   version=$(pin_for "$id")
   if [ -z "$version" ] || [ "$version" = "auto" ]; then
-    version=$(bash "$SCRIPT_DIR/detect-version.sh" "$package" "$(app_get "$id" version_regex)" \
+    version=$(bash "$SCRIPT_DIR/detect-ver.sh" "$package" "$(app_get "$id" version_regex)" \
       "$(app_get "$id" apkmirror_org)" "$(app_get "$id" apkmirror_repo)")
   fi
   [ -n "$version" ] || die "Could not detect a $name version. Pin one with PINS=\"$id=<version>\"."
@@ -61,7 +61,7 @@ for id in "${ids[@]}"; do
 
   for arch in "${archs[@]}"; do
     apk=$(bash "$SCRIPT_DIR/fetch-apk.sh" "$id" "$package" "$version" "$arch")
-    bash "$SCRIPT_DIR/patch-app.sh" "$id" "$apk" "$DIST_DIR/$id-$version-$arch.apk" "$arch"
+    bash "$SCRIPT_DIR/patch-apk.sh" "$id" "$apk" "$DIST_DIR/$id-$version-$arch.apk" "$arch"
     printf -- '- %s %s (%s)\n' "$name" "$version" "$arch" >> "$WORK_DIR/notes.md"
   done
   group_end

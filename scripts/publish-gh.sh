@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publishes dist/*.apk and SHA256SUMS as a GitHub release.
 #
-# Env (required): RELEASE_TAG, PATCHES_TAG, CLI_TAG   (see resolve-release.sh)
+# Env (required): RELEASE_TAG, PATCHES_TAG, CLI_TAG   (see resolve-rel.sh)
 # Env (optional): CHANNEL=dev marks the release as a pre-release
 #                 FORCE=true replaces an existing release with the same tag
 set -euo pipefail

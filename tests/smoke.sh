@@ -29,17 +29,17 @@ python3 "$ROOT/scripts/config.py" --file "$ROOT/config/apps.json" validate >/dev
 pass "config/apps.json validates"
 
 # 2. resolve-release ----------------------------------------------------------
-out=$("$ROOT/scripts/resolve-release.sh" 2>/dev/null)
+out=$("$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "release_tag=patches-v1.0.0" "$out" "resolve: release tag from patches tag"
 assert_out "skip=false" "$out" "resolve: builds when no release exists"
 
-out=$(STUB_RELEASE_EXISTS=1 "$ROOT/scripts/resolve-release.sh" 2>/dev/null)
+out=$(STUB_RELEASE_EXISTS=1 "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "skip=true" "$out" "resolve: skips when release exists"
 
-out=$(STUB_RELEASE_EXISTS=1 FORCE=true "$ROOT/scripts/resolve-release.sh" 2>/dev/null)
+out=$(STUB_RELEASE_EXISTS=1 FORCE=true "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "skip=false" "$out" "resolve: FORCE overrides skip"
 
-out=$(CHANNEL=dev "$ROOT/scripts/resolve-release.sh" 2>/dev/null)
+out=$(CHANNEL=dev "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "patches_tag=v1.1.0-dev.1" "$out" "resolve: dev channel follows pre-releases"
 
 # 3. full build ---------------------------------------------------------------
@@ -162,7 +162,7 @@ pass "ci: build without keystore fails"
 # 8. publish ------------------------------------------------------------------
 reset
 "$ROOT/scripts/build.sh" >/dev/null 2>&1
-RELEASE_TAG=patches-v1.0.0 PATCHES_TAG=v1.0.0 CLI_TAG=v2.0.0 "$ROOT/scripts/publish.sh" >/dev/null 2>&1
+RELEASE_TAG=patches-v1.0.0 PATCHES_TAG=v1.0.0 CLI_TAG=v2.0.0 "$ROOT/scripts/publish-gh.sh" >/dev/null 2>&1
 assert_log "gh release create patches-v1.0.0" "publish: release created with expected tag"
 assert_log "SHA256SUMS" "publish: checksums attached"
 assert_log "youtube-music-9.30.53-arm64-v8a.apk" "publish: arm64-v8a APKs attached"

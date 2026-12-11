@@ -105,7 +105,7 @@ The scripts that run in CI also run on your own machine.
 > [!TIP]
 > Updating? Just install the new APK over the old one. Releases share one signing key, so no uninstall is needed.
 
-More help: [install guide](docs/SETUP.md#installing-on-your-phone) · [troubleshooting](docs/TROUBLESHOOTING.md)
+More help: [install guide](docs/SETUPGUIDE.md#installing-on-your-phone) · [troubleshooting](docs/TROUBLESHOOT.md)
 
 ## Verify your download
 
@@ -139,7 +139,7 @@ flowchart LR
 
 ## Build your own
 
-Want your own copy or a different patch set? Fork the repository and follow the [setup guide](docs/SETUP.md).
+Want your own copy or a different patch set? Fork the repository and follow the [setup guide](docs/SETUPGUIDE.md).
 
 > [!NOTE]
 > You need a GitHub account, the [GitHub CLI](https://cli.github.com) (`gh auth login`) and a JDK for the keystore step.
@@ -200,13 +200,13 @@ Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 ├── docs/             setup, configuration, troubleshooting
 ├── scripts/
 │   ├── build.sh            orchestrates the build
-│   ├── resolve-release.sh  checks for new patches
+│   ├── resolve-rel.sh  checks for new patches
 │   ├── fetch-tools.sh      Morphe CLI and patches
-│   ├── detect-version.sh   selects the app version
+│   ├── detect-ver.sh   selects the app version
 │   ├── fetch-apk.sh        downloads the stock APK
-│   ├── apkmirror.py        APKMirror client (curl + HTML parsing)
-│   ├── patch-app.sh        patches and signs
-│   └── publish.sh          creates the release
+│   ├── apk-mirror.py        APKMirror client (curl + HTML parsing)
+│   ├── patch-apk.sh        patches and signs
+│   └── publish-gh.sh          creates the release
 └── tests/            offline smoke tests
 ```
 
@@ -226,7 +226,7 @@ Patched builds use a different package name, so they install alongside the origi
 <summary><b>Why can't I sign in?</b></summary>
 <br>
 
-On non-rooted devices, sign-in requires **ReVanced GmsCore** or **Morphe MicroG-RE** to be installed. See [troubleshooting](docs/TROUBLESHOOTING.md).
+On non-rooted devices, sign-in requires **ReVanced GmsCore** or **Morphe MicroG-RE** to be installed. See [troubleshooting](docs/TROUBLESHOOT.md).
 
 </details>
 

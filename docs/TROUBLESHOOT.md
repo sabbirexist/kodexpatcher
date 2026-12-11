@@ -14,7 +14,7 @@ APKMirror challenged the request, which happens more often from datacenter IPs. 
 APKMirror has no release page for that version. Check `apkmirror.com/apk/<org>/<repo>/` for the exact version list, and make sure `apkmirror_org` and `apkmirror_repo` in `config/apps.json` match the URL.
 
 **"download button not found" / "final download link not found"**
-APKMirror changed its page layout, so `scripts/apkmirror.py` needs an update. Please open an issue with the run log.
+APKMirror changed its page layout, so `scripts/apk-mirror.py` needs an update. Please open an issue with the run log.
 
 **Pinning a version**
 Pin a version that both the patches support (`java -jar morphe-desktop-*-all.jar list-versions --patches patches.mpp -f <package>`) and APKMirror hosts. As a last resort add `"extra_args": ["--force"]` to the app to patch a different version, but expect broken or skipped patches.
@@ -23,7 +23,7 @@ Pin a version that both the patches support (`java -jar morphe-desktop-*-all.jar
 Allow write access: **Settings > Actions > General > Workflow permissions > Read and write**.
 
 **"KEYSTORE_BASE64 secret is missing"**
-Run `./scripts/gen-keystore.sh --upload`, or add the secrets manually ([SETUP.md](SETUP.md#2-create-the-signing-key)).
+Run `./scripts/gen-keystore.sh --upload`, or add the secrets manually ([SETUPGUIDE.md](SETUPGUIDE.md#2-create-the-signing-key)).
 
 **A patch fails**
 Look at `<app>-patch.log`. Things to try via `extra_args` in the config:

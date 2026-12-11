@@ -2,13 +2,13 @@
 # Generates (or refreshes) the Morphe options file for an app so you can toggle
 # patches and tweak their settings. Existing settings in the file are preserved.
 #
-# Usage: scripts/options-create.sh <app-id>
+# Usage: scripts/create-opt.sh <app-id>
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd java python3
 
-[ $# -eq 1 ] || die "Usage: options-create.sh <app-id>"
+[ $# -eq 1 ] || die "Usage: create-opt.sh <app-id>"
 id=$1
 package=$(app_get "$id" package)
 options_rel=$(app_get "$id" options_file)
