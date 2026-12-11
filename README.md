@@ -4,6 +4,8 @@
 
 <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=500&size=17&pause=1800&color=FF0000&center=true&vCenter=true&width=520&height=30&lines=Auto-patched+YouTube+%26+YouTube+Music;Built+by+Kodex;Signed+APKs%2C+always+up+to+date" alt="Kodex Patcher" width="100%">
 
+# Kodex Patcher
+
 ### Auto-patched YouTube and YouTube Music, built by Kodex
 
 [![Build](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/build.yml)
@@ -17,7 +19,7 @@
 
 [![Download latest](https://img.shields.io/badge/Download-Latest_Release-red?style=for-the-badge&logo=github)](https://github.com/sabbirexist/kodexpatcher/releases/latest)
 
-[About](#about) &nbsp;•&nbsp; [Download](#download) &nbsp;•&nbsp; [Installation](#installation) &nbsp;•&nbsp; [How it works](#how-it-works) &nbsp;•&nbsp; [Build your own](#build-your-own) &nbsp;•&nbsp; [Disclaimer](#disclaimer)
+[Overview](#overview) &nbsp;•&nbsp; [Download](#download) &nbsp;•&nbsp; [Install](#installation) &nbsp;•&nbsp; [Verify](#verify-your-download) &nbsp;•&nbsp; [How it works](#how-it-works) &nbsp;•&nbsp; [Build your own](#build-your-own) &nbsp;•&nbsp; [FAQ](#faq) &nbsp;•&nbsp; [Disclaimer](#disclaimer)
 
 </div>
 
@@ -26,18 +28,23 @@
 > [!IMPORTANT]
 > Unofficial project. Not affiliated with Google or Morphe. Please read the [disclaimer](#disclaimer) before use.
 
-## About
+## Overview
 
-Kodex Patcher is an automated pipeline that patches **YouTube** and **YouTube Music** with [Morphe](https://morphe.software) and publishes ready-to-install, signed APKs to GitHub Releases. Whenever Morphe ships new patches, a fresh build is produced automatically, so the latest release is always current.
+Kodex Patcher is an automated pipeline that patches **YouTube** and **YouTube Music** with [Morphe](https://morphe.software) and publishes signed, ready-to-install APKs to GitHub Releases. When Morphe ships new patches, a fresh build is produced automatically, so the latest release is always current.
+
+## Download
 
 <div align="center">
 
-| YouTube | YouTube Music |
-|:---:|:---:|
-| Ad hiding, SponsorBlock, background playback | Ad hiding, SponsorBlock, background playback |
-| [**Download**](https://github.com/sabbirexist/kodexpatcher/releases/latest) | [**Download**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
+| App | Included patches | Architecture | Download |
+|:---:|:---|:---:|:---:|
+| **YouTube** | Ad hiding, SponsorBlock, background playback | arm64-v8a | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
+| **YouTube Music** | Ad hiding, SponsorBlock, background playback | arm64-v8a | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
 
 </div>
+
+> [!NOTE]
+> arm64-v8a covers most modern Android phones. Not sure about yours? Check the device info in your phone's settings, or use an app like CPU-Z.
 
 ## Features
 
@@ -60,13 +67,13 @@ Each build uses the newest app version that the patches support.
 <td valign="top">
 
 **Seamless updates**<br>
-Every release is signed with the same key, so new builds install right over old ones without losing your data.
+Every release is signed with the same key, so new builds install over old ones and keep your data.
 
 </td>
 <td valign="top">
 
 **Verifiable downloads**<br>
-Each release includes a `SHA256SUMS` file so you can confirm your download is intact.
+Each release includes a `SHA256SUMS` file to confirm your download is intact.
 
 </td>
 </tr>
@@ -74,33 +81,41 @@ Each release includes a `SHA256SUMS` file so you can confirm your download is in
 <td valign="top">
 
 **Transparent builds**<br>
-Everything is built in public on GitHub Actions, and build logs are available as artifacts.
+Everything is built in the open on GitHub Actions, with logs kept as artifacts.
 
 </td>
 <td valign="top">
 
 **Open and portable**<br>
-The same scripts that run in CI can be run on your own machine.
+The scripts that run in CI also run on your own machine.
 
 </td>
 </tr>
 </table>
 
-## Download
-
-Grab the latest APK for YouTube or YouTube Music from the [Releases page](https://github.com/sabbirexist/kodexpatcher/releases/latest). Builds target **arm64-v8a** devices, which covers most modern Android phones.
-
 ## Installation
 
-Install **ReVanced GmsCore** or **Morphe MicroG-RE** first if your device isn't rooted, since patched apps need it to sign in to your Google account. Then download the APK from the latest release, open it, and allow installation from your browser or file manager when Android asks.
+| Step | What to do |
+|:---:|:---|
+| **1** | On non-rooted devices, install **ReVanced GmsCore** or **Morphe MicroG-RE**. Patched apps need it to sign in to your Google account. |
+| **2** | Download the APK for your app from the [latest release](https://github.com/sabbirexist/kodexpatcher/releases/latest). |
+| **3** | Open the file and allow installation from your browser or file manager when Android asks. |
+| **4** | Launch the app and sign in. |
 
-To check your download, compare its checksum with the `SHA256SUMS` file attached to the release:
+> [!TIP]
+> Updating? Just install the new APK over the old one. Releases share one signing key, so no uninstall is needed.
+
+More help: [install guide](docs/SETUP.md#installing-on-your-phone) · [troubleshooting](docs/TROUBLESHOOTING.md)
+
+## Verify your download
+
+Each release ships a `SHA256SUMS` file. Put it next to the APK and run:
 
 ```bash
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
-Having trouble? See the [install guide](docs/SETUP.md#installing-on-your-phone) and [troubleshooting](docs/TROUBLESHOOTING.md).
+A line ending in `OK` means the file matches what was built.
 
 ## How it works
 
@@ -115,13 +130,39 @@ flowchart LR
   F --> G([GitHub release])
 ```
 
-A scheduled workflow checks Morphe for new patches. If there are any, it downloads the Morphe CLI and patches, picks the first supported app version that APKPure offers, patches and signs the APK, and publishes it as a release.
+| Stage | What happens |
+|:--|:--|
+| **Check** | A scheduled workflow looks for new Morphe patches and exits if there are none. |
+| **Prepare** | It fetches the Morphe CLI and patches, then picks the first supported app version that APKPure offers. |
+| **Build** | The stock APK is downloaded, patched, and signed with the project key. |
+| **Publish** | The signed APK and its checksums are attached to a GitHub release. |
 
 ## Build your own
 
-Want to run your own copy or tweak the patch set? Fork the repository and follow the [setup guide](docs/SETUP.md). In short, you create a signing key with `./scripts/gen-keystore.sh --upload`, then trigger the first build with `gh workflow run build.yml`. Keep a backup of your keystore and its password, because without them installed builds can't be updated.
+Want your own copy or a different patch set? Fork the repository and follow the [setup guide](docs/SETUP.md).
 
-To build locally you need bash 4.4+, Java 21, Python 3, the GitHub CLI, `unzip` and apkeep (`make apkeep`):
+> [!NOTE]
+> You need a GitHub account, the [GitHub CLI](https://cli.github.com) (`gh auth login`) and a JDK for the keystore step.
+
+```bash
+# 1. Create your repository from this one
+gh repo fork sabbirexist/kodexpatcher --clone && cd kodexpatcher
+
+# 2. Create the signing key and upload Actions secrets (one time)
+./scripts/gen-keystore.sh --upload
+
+# 3. Run the first build
+gh workflow run build.yml
+```
+
+> [!WARNING]
+> Back up `release.p12` and its password. Without them, installed builds can't be updated.
+
+<details>
+<summary><b>Local builds</b></summary>
+<br>
+
+Requires bash 4.4+, Java 21, Python 3, `gh` (logged in), `unzip` and apkeep (`make apkeep`).
 
 ```bash
 export KEYSTORE_FILE=./release.p12 KEYSTORE_PASSWORD='your-password'
@@ -132,9 +173,11 @@ make help                # all targets
 
 Without `KEYSTORE_FILE`, builds fall back to Morphe's throwaway key, which isn't suitable for distribution.
 
+</details>
+
 ### Configuration
 
-Everything lives in [`config/apps.json`](config/apps.json). Common changes:
+Everything lives in [`config/apps.json`](config/apps.json).
 
 | Goal | How |
 |:--|:--|
@@ -144,7 +187,7 @@ Everything lives in [`config/apps.json`](config/apps.json). Common changes:
 | Choose patches | `make options APP=youtube`, edit the JSON, commit |
 | Skip an app | `"enabled": false` |
 
-The full reference is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -168,9 +211,50 @@ The full reference is in [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
 
 </details>
 
+## FAQ
+
+<details>
+<summary><b>Do I need to uninstall the original YouTube first?</b></summary>
+<br>
+
+Patched builds use a different package name, so they install alongside the original. You can keep both or remove the stock app.
+
+</details>
+
+<details>
+<summary><b>Why can't I sign in?</b></summary>
+<br>
+
+On non-rooted devices, sign-in requires **ReVanced GmsCore** or **Morphe MicroG-RE** to be installed. See [troubleshooting](docs/TROUBLESHOOTING.md).
+
+</details>
+
+<details>
+<summary><b>How do I get updates?</b></summary>
+<br>
+
+Watch the repository (Releases only) to get notified, then install each new APK over the old one.
+
+</details>
+
+<details>
+<summary><b>The app says it isn't compatible with my device.</b></summary>
+<br>
+
+Releases are built for **arm64-v8a**. For 32-bit devices, build your own with `"arch": "armeabi-v7a"`.
+
+</details>
+
 ## Disclaimer
 
-This repository contains build tooling and published builds only. It ships no Google or Morphe source code. Patched proprietary apps may violate the terms of service of the original apps or local law, and you are responsible for how you use them. Stock APKs are fetched from a third-party mirror (APKPure) and are not signature-checked. The project is provided as is, without warranty, so use it at your own risk.
+> [!CAUTION]
+> This project is unofficial and provided as is, without warranty. Use it at your own risk.
+
+| Topic | Details |
+|:--|:--|
+| **Scope** | This repository contains build tooling and published builds only. It includes no Google or Morphe source code. |
+| **Terms and law** | Patched proprietary apps may violate the original apps' terms of service or local law. You are responsible for how you use them. |
+| **Stock APKs** | Original APKs come from a third-party mirror (APKPure) and are not signature-checked. |
 
 ## License
 
