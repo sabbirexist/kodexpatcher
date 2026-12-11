@@ -265,6 +265,6 @@ Code is released under the [MIT License](LICENSE). Morphe is licensed separately
 
 <div align="center">
 
-[Contributing](CONTRIBUTING.md) &nbsp;•&nbsp; [Security](SECURITY.md) &nbsp;•&nbsp; [Changelog](CHANGELOG.md) &nbsp;•&nbsp; [Back to top](#top)
+[Contributing](docs/CONTRIBUTING.md) &nbsp;•&nbsp; [Security](docs/SECURITY.md) &nbsp;•&nbsp; [Changelog](docs/CHANGELOG.md) &nbsp;•&nbsp; [Back to top](#top)
 
 </div>
