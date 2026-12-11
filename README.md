@@ -125,7 +125,7 @@ flowchart LR
   B -- no --> Z([Exit])
   B -- yes --> C[Morphe CLI + patches]
   C --> D[Select app version]
-  D --> E[Fetch stock APK<br/>APKMirror, then APKPure]
+  D --> E[Fetch stock APK]
   E --> F[Patch and sign]
   F --> G([GitHub release])
 ```
@@ -133,8 +133,8 @@ flowchart LR
 | Stage | What happens |
 |:--|:--|
 | **Check** | A scheduled workflow looks for new Morphe patches and exits if there are none. |
-| **Prepare** | It fetches the Morphe CLI and patches, then picks the first supported app version that APKMirror or APKPure offers. |
-| **Build** | The stock APK is downloaded from APKMirror (apkmd), falling back to APKPure (apkeep), then patched and signed with the project key. |
+| **Prepare** | It fetches the Morphe CLI and patches, then picks the first supported app version that APKPure offers. |
+| **Build** | The stock APK is downloaded, patched, and signed with the project key. |
 | **Publish** | The signed APK and its checksums are attached to a GitHub release. |
 
 ## Build your own
@@ -162,7 +162,7 @@ gh workflow run build.yml
 <summary><b>Local builds</b></summary>
 <br>
 
-Requires bash 4.4+, Java 21, Python 3, `curl`, `gh` (logged in), `unzip`, apkmd (`make apkmd`) and apkeep (`make apkeep`). Either downloader alone is enough if you set `apk_sources` to match.
+Requires bash 4.4+, Java 21, Python 3, `gh` (logged in), `unzip` and apkeep (`make apkeep`).
 
 ```bash
 export KEYSTORE_FILE=./release.p12 KEYSTORE_PASSWORD='your-password'
@@ -182,7 +182,6 @@ Everything lives in [`config/apps.json`](config/apps.json).
 | Goal | How |
 |:--|:--|
 | Pin a stock version | Run the workflow with `pins` = `youtube=<version>`, or set the `PINS` variable |
-| Choose stock APK sources | `"apk_sources": ["apkmirror", "apkpure"]` (tried in order) |
 | Choose architectures | `"archs": ["arm64-v8a", "armeabi-v7a"]` |
 | Follow dev builds | `"channel": "dev"` |
 | Choose patches | `make options APP=youtube`, edit the JSON, commit |
@@ -204,8 +203,7 @@ Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 │   ├── resolve-release.sh  checks for new patches
 │   ├── fetch-tools.sh      Morphe CLI and patches
 │   ├── detect-version.sh   selects the app version
-│   ├── fetch-apk.sh        downloads the stock APK (APKMirror, then APKPure)
-│   ├── install-apkmd.sh    installs apkmd
+│   ├── fetch-apk.sh        downloads the stock APK
 │   ├── patch-app.sh        patches and signs
 │   └── publish.sh          creates the release
 └── tests/            offline smoke tests
@@ -256,7 +254,7 @@ Download the other build. Releases include both **arm64-v8a** (most modern phone
 |:--|:--|
 | **Scope** | This repository contains build tooling and published builds only. It includes no Google or Morphe source code. |
 | **Terms and law** | Patched proprietary apps may violate the original apps' terms of service or local law. You are responsible for how you use them. |
-| **Stock APKs** | Original APKs come from third-party mirrors (APKMirror, then APKPure) and are not signature-checked by this project. apkmd is not affiliated with APKMirror. |
+| **Stock APKs** | Original APKs come from a third-party mirror (APKPure) and are not signature-checked. |
 
 ## License
 

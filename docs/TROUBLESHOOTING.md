@@ -7,16 +7,7 @@ The Actions run keeps a `build-logs` artifact for 7 days: the raw `list-versions
 **"Could not detect a YouTube version"**
 The output of `list-versions` was not in the shape `version_regex` expects. Open `versions-*.txt` in the build logs, adjust `version_regex` in `config/apps.json`, or pin the version: run the workflow with `pins` set to `youtube=<version>`.
 
-**"Could not download ... from any source"**
-Every source in `apk_sources` failed for that version. The log shows why for each one. Common causes: APKMirror blocked the request (Cloudflare), the version was never uploaded there, or APKPure no longer hosts it.
-
-**APKMirror is always skipped**
-The log says "apkmirror is unavailable" when `apkmd` or `curl` is missing. Run `make apkmd` (or `bash scripts/install-apkmd.sh`) and make sure `~/.local/bin` is on your `PATH`. The release binary is Linux x64 only; other platforms use the npm package and need Node 18+.
-
-**APKMirror works locally but fails in Actions**
-APKMirror may challenge datacenter IPs. The build falls back to APKPure automatically; to see what happened, check the `apkmd` lines in the run log.
-
-**APKPure may not have this version**
+**"Could not download ... APKPure may not have this version"**
 APKPure only keeps recent versions. Pin a version that both the patches support (`java -jar morphe-desktop-*-all.jar list-versions --patches patches.mpp -f <package>`) and APKPure still hosts. As a last resort add `"extra_args": ["--force"]` to the app to patch a different version, but expect broken or skipped patches.
 
 **Publishing fails with HTTP 403**

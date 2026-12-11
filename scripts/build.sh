@@ -9,16 +9,7 @@ set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd java python3 unzip
-
-usable_sources=0
-while IFS= read -r source; do
-  if source_available "$source"; then
-    usable_sources=$((usable_sources + 1))
-  else
-    warn "Stock APK source '$source' is unavailable (tool not installed); it will be skipped."
-  fi
-done < <(apk_sources)
-[ "$usable_sources" -gt 0 ] || die "No stock APK source is usable. Run scripts/install-apkmd.sh and/or scripts/install-apkeep.sh."
+command -v apkeep >/dev/null 2>&1 || die "apkeep not found. Run scripts/install-apkeep.sh first."
 
 # pin_for <id>: PINS env beats the "version" field in the config.
 pin_for() {
@@ -63,8 +54,7 @@ for id in "${ids[@]}"; do
   group_start "$name"
   version=$(pin_for "$id")
   if [ -z "$version" ] || [ "$version" = "auto" ]; then
-    version=$(bash "$SCRIPT_DIR/detect-version.sh" "$package" "$(app_get "$id" version_regex)" \
-      "$(app_get "$id" apkmirror_org)" "$(app_get "$id" apkmirror_repo)")
+    version=$(bash "$SCRIPT_DIR/detect-version.sh" "$package" "$(app_get "$id" version_regex)")
   fi
   [ -n "$version" ] || die "Could not detect a $name version. Pin one with PINS=\"$id=<version>\"."
   info "$name: using stock version $version"

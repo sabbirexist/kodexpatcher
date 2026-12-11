@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help build lint test keystore options apkeep apkmd clean
+.PHONY: help build lint test keystore options apkeep clean
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -23,9 +23,6 @@ options: ## Generate a Morphe options file: make options APP=youtube
 
 apkeep: ## Install apkeep, used to fetch stock APKs
 	bash scripts/install-apkeep.sh
-
-apkmd: ## Install apkmd, used to fetch stock APKs from APKMirror
-	bash scripts/install-apkmd.sh
 
 clean: ## Remove build output and downloaded tools
 	rm -rf .work dist

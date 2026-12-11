@@ -23,7 +23,6 @@ case "${1:-} ${2:-}" in
     done
     mkdir -p "$dir"
     case "$pattern" in
-      apkmd) printf '#!/bin/sh\nexit 0\n' > "$dir/apkmd" ;;
       *-all.jar) echo fake > "$dir/morphe-desktop-2.0.0-all.jar" ;;
       *.mpp)
         echo fake > "$dir/patches-1.0.0.mpp"

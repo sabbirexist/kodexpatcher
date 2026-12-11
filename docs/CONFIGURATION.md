@@ -10,7 +10,6 @@
 | `arch` | no | none | Legacy single-architecture form. Used only when `archs` is absent. |
 | `channel` | no | `stable` | `stable` follows normal Morphe releases; `dev` follows the newest release including pre-releases. |
 | `release_prefix` | no | `patches-` | Prefix of the release tag in this repo; the Morphe patches tag is appended. |
-| `apk_sources` | no | `["apkmirror", "apkpure"]` | Where stock APKs come from, in the order they are tried. `apkmirror` uses [apkmd](https://github.com/tanishqmanuja/apkmirror-downloader); `apkpure` uses apkeep. Use one entry to restrict to a single source. |
 | `sources.cli_repo` | yes | none | GitHub repo providing the Morphe CLI jar (`owner/repo`). |
 | `sources.patches_repo` | yes | none | GitHub repo providing the patches `.mpp`. |
 | `apps` | yes | none | List of apps to build. |
@@ -22,8 +21,6 @@
 | `id` | yes | Short lowercase name used in file names, `PINS` and `make build APP=...`. |
 | `name` | yes | Display name for logs and release notes. |
 | `package` | yes | Android package name. |
-| `apkmirror_org` | no | APKMirror organisation in the app's URL, e.g. `google-inc` for `apkmirror.com/apk/google-inc/youtube/`. Set together with `apkmirror_repo`; without both, the app skips APKMirror. |
-| `apkmirror_repo` | no | APKMirror app slug, e.g. `youtube` or `youtube-music`. |
 | `enabled` | no | `false` skips the app (default `true`). |
 | `version` | no | `auto` asks the patches for the supported version; or give an exact version to pin. |
 | `version_regex` | when `auto` | Extended regex (as used by `grep -E`) that extracts the first version from `list-versions` output. |
@@ -31,19 +28,6 @@
 | `extra_args` | no | Extra arguments passed to `morphe patch`, for example `["--bytecode-mode", "FULL"]`. |
 
 Check your edits with `python3 scripts/config.py validate` (also run by CI).
-
-## Stock APK sources
-
-For every app and architecture the build tries each entry of `apk_sources` in order and uses the first valid download:
-
-1. **APKMirror** (`apkmd download <org> <repo> --version <v> --arch <arch> --type apk --dpi nodpi`). apkmd picks the variant matching the architecture and falls back to the universal variant when none matches.
-2. **APKPure** (`apkeep`), exactly as before, including its retry without the architecture filter.
-
-A source is skipped if its tool is missing, and a download counts as failed when no valid archive appears (apkmd reports failures only in its output, not through its exit code). Failures are retried 3 times before the next source is tried.
-
-**Version choice** follows the same order. `list-versions` gives the versions the patches support, newest first. The first one that APKMirror has (checked with a request to its release page, because apkmd has no listing command) or that APKPure lists is used. The same version is then built for every architecture. A pinned version (`PINS` or `version`) skips this check and goes straight to the download fallback chain.
-
-> APKMirror sits behind Cloudflare and apkmd's own README warns that downloads can fail at random. The APKPure fallback exists for that reason.
 
 ## Environment variables
 
@@ -58,8 +42,6 @@ A source is skipped if its tool is missing, and a download counts as failed when
 | `CONFIG_FILE` | all | Alternative config path. |
 | `WORK_DIR`, `DIST_DIR` | all | Scratch (`.work`) and output (`dist`) directories. |
 | `RETRY_DELAY` | fetch scripts | Seconds between download retries. |
-| `APKMD_VERSION` | `install-apkmd.sh` | Pin the apkmd release (default: latest). |
-| `APKMD_BIN_DIR` | `install-apkmd.sh` | Where to install apkmd (default `~/.local/bin`). |
 
 ## Repository secrets and variables
 
