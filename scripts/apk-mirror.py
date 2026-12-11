@@ -6,8 +6,8 @@ User-Agent and a cookie jar, walking
   release page -> variant page -> download page -> final file.
 
 Usage:
-  apkmirror.py check    <org> <repo> <version>
-  apkmirror.py download <org> <repo> <version> <arch> <output.apk>
+  apk-mirror.py check    <org> <repo> <version>
+  apk-mirror.py download <org> <repo> <version> <arch> <output.apk>
 
 Exit codes: 0 ok, 1 error, 2 blocked by Cloudflare, 3 version not found.
 Logs go to stderr. Env: RETRY_DELAY (seconds, default 3) scales the wait between retries.

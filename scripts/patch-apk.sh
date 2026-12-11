@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Patches and signs one APK with the Morphe CLI.
 #
-# Usage: scripts/patch-app.sh <app-id> <input.apk|xapk|apkm> <output.apk> [arch]
+# Usage: scripts/patch-apk.sh <app-id> <input.apk|xapk|apkm> <output.apk> [arch]
 #        arch defaults to the first entry of "archs" in the config.
 # Env:   KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS  signing key (mandatory in CI)
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd java python3 unzip
 
-[ $# -ge 3 ] && [ $# -le 4 ] || die "Usage: patch-app.sh <app-id> <input> <output.apk> [arch]"
+[ $# -ge 3 ] && [ $# -le 4 ] || die "Usage: patch-apk.sh <app-id> <input> <output.apk> [arch]"
 id=$1
 input=$2
 output=$3
@@ -33,7 +33,7 @@ if [ -n "${KEYSTORE_FILE:-}" ]; then
     --keystore-entry-password "$KEYSTORE_PASSWORD"
   )
 elif [ "${CI:-}" = "true" ]; then
-  die "No signing key: set KEYSTORE_FILE and KEYSTORE_PASSWORD (see docs/SETUP.md)."
+  die "No signing key: set KEYSTORE_FILE and KEYSTORE_PASSWORD (see docs/SETUPGUIDE.md)."
 else
   warn "No KEYSTORE_FILE set; Morphe will use its default local key. Do not publish these builds."
 fi

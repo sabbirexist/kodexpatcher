@@ -10,7 +10,7 @@ build: ## Patch all enabled apps into dist/ (APP=youtube to build one)
 lint: ## Validate config and run ShellCheck
 	python3 scripts/config.py --file config/apps.json validate
 	shellcheck -x -S warning scripts/*.sh tests/smoke.sh tests/stubs/*
-	python3 -c "import ast; ast.parse(open('scripts/apkmirror.py').read())"
+	python3 -c "import ast; ast.parse(open('scripts/apk-mirror.py').read())"
 
 test: ## Run the stubbed smoke tests (no network needed)
 	bash tests/smoke.sh
@@ -20,7 +20,7 @@ keystore: ## Create the signing key and upload it as Actions secrets
 
 options: ## Generate a Morphe options file: make options APP=youtube
 	@test -n "$(APP)" || (echo "usage: make options APP=<app-id>" && exit 1)
-	bash scripts/options-create.sh $(APP)
+	bash scripts/create-opt.sh $(APP)
 
 clean: ## Remove build output and downloaded tools
 	rm -rf .work dist

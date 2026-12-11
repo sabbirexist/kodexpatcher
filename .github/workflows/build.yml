@@ -42,7 +42,7 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
           CHANNEL: ${{ inputs.channel }}
-        run: bash scripts/resolve-release.sh
+        run: bash scripts/resolve-rel.sh
 
       - name: Set up Java
         if: steps.rel.outputs.skip != 'true'
@@ -64,7 +64,7 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::KEYSTORE_BASE64 secret is missing (see docs/SETUP.md)."
+            echo "::error::KEYSTORE_BASE64 secret is missing (see docs/SETUPGUIDE.md)."
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.p12"
@@ -86,7 +86,7 @@ jobs:
           CLI_TAG: ${{ steps.rel.outputs.cli_tag }}
           CHANNEL: ${{ steps.rel.outputs.channel }}
           FORCE: ${{ inputs.force }}
-        run: bash scripts/publish.sh
+        run: bash scripts/publish-gh.sh
 
       - name: Upload build logs
         if: always() && steps.rel.outputs.skip != 'true'
@@ -114,4 +114,4 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/tg"
           "$RUNNER_TEMP/tg/bin/pip" install -q "kurigram[fast]==2.2.28"
-          "$RUNNER_TEMP/tg/bin/python" scripts/telegram_publish.py
+          "$RUNNER_TEMP/tg/bin/python" scripts/publish-tg.py
