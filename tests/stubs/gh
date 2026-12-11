@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Test stub for the GitHub CLI: no network, canned answers, every call is logged.
+echo "gh $*" >> "${STUB_LOG:?}"
+case "${1:-} ${2:-}" in
+  "release view")
+    if [[ "$*" == *"--json"* ]]; then
+      if [[ "$*" == *patches* ]]; then echo "v1.0.0"; else echo "v2.0.0"; fi
+      exit 0
+    fi
+    [ "${STUB_RELEASE_EXISTS:-0}" = "1" ]
+    ;;
+  "release list")
+    echo "v1.1.0-dev.1"
+    ;;
+  "release download")
+    dir="" pattern=""
+    args=("$@")
+    for ((i = 0; i < ${#args[@]}; i++)); do
+      case "${args[i]}" in
+        --dir) dir=${args[i + 1]} ;;
+        --pattern) pattern=${args[i + 1]} ;;
+      esac
+    done
+    mkdir -p "$dir"
+    case "$pattern" in
+      *-all.jar) echo fake > "$dir/morphe-desktop-2.0.0-all.jar" ;;
+      *.mpp)
+        echo fake > "$dir/patches-1.0.0.mpp"
+        echo fake > "$dir/patches-1.0.0-sources.mpp"
+        ;;
+    esac
+    ;;
+  *) : ;;
+esac

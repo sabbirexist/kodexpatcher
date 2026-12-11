@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Test stub for `java -jar morphe-desktop-*-all.jar <command>`.
+echo "java $*" >> "${STUB_LOG:?}"
+shift 2 # drop: -jar <jar>
+command=$1
+shift
+
+make_zip() { # <path>
+  python3 - "$1" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("AndroidManifest.xml", "stub")
+PY
+}
+
+case "$command" in
+  list-versions)
+    pkg=""
+    while [ $# -gt 0 ]; do
+      case "$1" in -f) pkg=$2; shift 2 ;; *) shift ;; esac
+    done
+    echo "INFO: Loaded patches-1.0.0.mpp"
+    echo "Package name: $pkg"
+    echo "Most common compatible versions:"
+    if [[ "$pkg" == *music* ]]; then
+      printf '\t9.30.53 (42 patches)\n\t9.20.10 (11 patches)\n'
+    else
+      printf '\t21.30.216 (42 patches)\n\t21.29.100 (11 patches)\n'
+    fi
+    ;;
+  patch)
+    out="" input=""
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        -o) out=$2; shift 2 ;;
+        -r) echo '{}' > "$2"; shift 2 ;;
+        -p | --striplibs | --keystore | --keystore-password | --keystore-entry-alias | --keystore-entry-password | --options-file) shift 2 ;;
+        *) input=$1; shift ;;
+      esac
+    done
+    [ -f "$input" ] || { echo "stub: input $input missing" >&2; exit 1; }
+    make_zip "$out"
+    echo "INFO: Saved to $out"
+    ;;
+  options-create)
+    out=""
+    while [ $# -gt 0 ]; do
+      case "$1" in -o) out=$2; shift 2 ;; *) shift ;; esac
+    done
+    echo '{}' > "$out"
+    ;;
+esac
