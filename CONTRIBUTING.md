@@ -8,7 +8,7 @@ You need bash 4.4+, Python 3, Java 21, [ShellCheck](https://www.shellcheck.net),
 
 ```bash
 make lint   # config validation + ShellCheck
-make test   # smoke tests with stubbed gh/java/apkeep, no network
+make test   # smoke tests with stubbed gh/java/curl, no network
 ```
 
 ## Guidelines
@@ -22,7 +22,7 @@ make test   # smoke tests with stubbed gh/java/apkeep, no network
 
 ## Adding another app
 
-Add an entry to `apps` in `config/apps.json` (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md)), run `python3 scripts/config.py validate`, and make sure the Morphe patches actually target that package.
+Add an entry to `apps` in `config/apps.json` (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md); `apkmirror_org` and `apkmirror_repo` come from the app's APKMirror URL), run `python3 scripts/config.py validate`, and make sure the Morphe patches actually target that package.
 
 ## Reporting problems
 

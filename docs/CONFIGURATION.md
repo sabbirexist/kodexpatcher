@@ -21,6 +21,8 @@
 | `id` | yes | Short lowercase name used in file names, `PINS` and `make build APP=...`. |
 | `name` | yes | Display name for logs and release notes. |
 | `package` | yes | Android package name. |
+| `apkmirror_org` | yes | Organisation in the app's APKMirror URL, e.g. `google-inc` for `apkmirror.com/apk/google-inc/youtube/`. |
+| `apkmirror_repo` | yes | App slug in that URL, e.g. `youtube` or `youtube-music`. |
 | `enabled` | no | `false` skips the app (default `true`). |
 | `version` | no | `auto` asks the patches for the supported version; or give an exact version to pin. |
 | `version_regex` | when `auto` | Extended regex (as used by `grep -E`) that extracts the first version from `list-versions` output. |
@@ -28,6 +30,14 @@
 | `extra_args` | no | Extra arguments passed to `morphe patch`, for example `["--bytecode-mode", "FULL"]`. |
 
 Check your edits with `python3 scripts/config.py validate` (also run by CI).
+
+## How stock APKs are fetched
+
+`scripts/apkmirror.py` downloads stock APKs from APKMirror with `curl` (browser User-Agent, cookie jar, retries), the same approach as [j-hc/revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module).
+
+- **Version choice (`version: auto`):** the patches list their supported versions, newest first. The first one with an APKMirror release page (`/apk/<org>/<repo>/<repo>-<version>-release/`) is used. A pinned version (`PINS` or `version`) skips this check.
+- **Variant choice:** per architecture, the first APK variant that matches the architecture, or is universal, with `nodpi`/`anydpi`. Bundles (APKM) are not used.
+- **Failures:** each request is retried 3 times. If APKMirror blocks the request (Cloudflare) or the version does not exist, the build stops with a clear message.
 
 ## Environment variables
 
@@ -41,7 +51,7 @@ Check your edits with `python3 scripts/config.py validate` (also run by CI).
 | `KEY_ALIAS` | `patch-app.sh` | Key alias; defaults to `morphe`. |
 | `CONFIG_FILE` | all | Alternative config path. |
 | `WORK_DIR`, `DIST_DIR` | all | Scratch (`.work`) and output (`dist`) directories. |
-| `RETRY_DELAY` | fetch scripts | Seconds between download retries. |
+| `RETRY_DELAY` | fetch scripts | Seconds between retries (also scales the waits in `apkmirror.py`). |
 
 ## Repository secrets and variables
 

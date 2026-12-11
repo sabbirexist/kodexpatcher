@@ -16,6 +16,7 @@ STOCK_DIR="$WORK_DIR/stock"
 LOG_DIR="$WORK_DIR/logs"
 DIST_DIR="${DIST_DIR:-$ROOT_DIR/dist}"
 DEFAULT_KEY_ALIAS="morphe"
+APKMIRROR_PY="$SCRIPT_DIR/apkmirror.py"
 
 # ---------------------------------------------------------------- logging
 in_ci() { [ "${GITHUB_ACTIONS:-}" = "true" ]; }

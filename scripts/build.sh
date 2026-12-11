@@ -8,8 +8,7 @@
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-require_cmd java python3 unzip
-command -v apkeep >/dev/null 2>&1 || die "apkeep not found. Run scripts/install-apkeep.sh first."
+require_cmd java python3 curl unzip
 
 # pin_for <id>: PINS env beats the "version" field in the config.
 pin_for() {
@@ -54,7 +53,8 @@ for id in "${ids[@]}"; do
   group_start "$name"
   version=$(pin_for "$id")
   if [ -z "$version" ] || [ "$version" = "auto" ]; then
-    version=$(bash "$SCRIPT_DIR/detect-version.sh" "$package" "$(app_get "$id" version_regex)")
+    version=$(bash "$SCRIPT_DIR/detect-version.sh" "$package" "$(app_get "$id" version_regex)" \
+      "$(app_get "$id" apkmirror_org)" "$(app_get "$id" apkmirror_repo)")
   fi
   [ -n "$version" ] || die "Could not detect a $name version. Pin one with PINS=\"$id=<version>\"."
   info "$name: using stock version $version"

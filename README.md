@@ -133,8 +133,8 @@ flowchart LR
 | Stage | What happens |
 |:--|:--|
 | **Check** | A scheduled workflow looks for new Morphe patches and exits if there are none. |
-| **Prepare** | It fetches the Morphe CLI and patches, then picks the first supported app version that APKPure offers. |
-| **Build** | The stock APK is downloaded, patched, and signed with the project key. |
+| **Prepare** | It fetches the Morphe CLI and patches, then picks the first supported app version that APKMirror offers. |
+| **Build** | The stock APK is downloaded from APKMirror, patched, and signed with the project key. |
 | **Publish** | The signed APK and its checksums are attached to a GitHub release. |
 
 ## Build your own
@@ -162,7 +162,7 @@ gh workflow run build.yml
 <summary><b>Local builds</b></summary>
 <br>
 
-Requires bash 4.4+, Java 21, Python 3, `gh` (logged in), `unzip` and apkeep (`make apkeep`).
+Requires bash 4.4+, Java 21, Python 3, `curl`, `gh` (logged in) and `unzip`.
 
 ```bash
 export KEYSTORE_FILE=./release.p12 KEYSTORE_PASSWORD='your-password'
@@ -204,6 +204,7 @@ Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
 │   ├── fetch-tools.sh      Morphe CLI and patches
 │   ├── detect-version.sh   selects the app version
 │   ├── fetch-apk.sh        downloads the stock APK
+│   ├── apkmirror.py        APKMirror client (curl + HTML parsing)
 │   ├── patch-app.sh        patches and signs
 │   └── publish.sh          creates the release
 └── tests/            offline smoke tests
@@ -254,7 +255,7 @@ Download the other build. Releases include both **arm64-v8a** (most modern phone
 |:--|:--|
 | **Scope** | This repository contains build tooling and published builds only. It includes no Google or Morphe source code. |
 | **Terms and law** | Patched proprietary apps may violate the original apps' terms of service or local law. You are responsible for how you use them. |
-| **Stock APKs** | Original APKs come from a third-party mirror (APKPure) and are not signature-checked. |
+| **Stock APKs** | Original APKs come from a third-party mirror (APKMirror) and are not signature-checked by this project. |
 
 ## License
 

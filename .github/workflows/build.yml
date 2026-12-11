@@ -58,10 +58,6 @@ jobs:
           PATCHES_TAG: ${{ steps.rel.outputs.patches_tag }}
         run: bash scripts/fetch-tools.sh "$CLI_TAG" "$PATCHES_TAG"
 
-      - name: Install apkeep
-        if: steps.rel.outputs.skip != 'true'
-        run: bash scripts/install-apkeep.sh
-
       - name: Restore signing key
         if: steps.rel.outputs.skip != 'true'
         env:

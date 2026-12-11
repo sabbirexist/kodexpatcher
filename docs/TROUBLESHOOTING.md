@@ -7,8 +7,17 @@ The Actions run keeps a `build-logs` artifact for 7 days: the raw `list-versions
 **"Could not detect a YouTube version"**
 The output of `list-versions` was not in the shape `version_regex` expects. Open `versions-*.txt` in the build logs, adjust `version_regex` in `config/apps.json`, or pin the version: run the workflow with `pins` set to `youtube=<version>`.
 
-**"Could not download ... APKPure may not have this version"**
-APKPure only keeps recent versions. Pin a version that both the patches support (`java -jar morphe-desktop-*-all.jar list-versions --patches patches.mpp -f <package>`) and APKPure still hosts. As a last resort add `"extra_args": ["--force"]` to the app to patch a different version, but expect broken or skipped patches.
+**"APKMirror blocked the request (Cloudflare)"**
+APKMirror challenged the request, which happens more often from datacenter IPs. Re-run the workflow later. If it keeps happening, pin a version (`pins` input) and try again at another time.
+
+**"APKMirror does not have ..." or "has none of the supported versions"**
+APKMirror has no release page for that version. Check `apkmirror.com/apk/<org>/<repo>/` for the exact version list, and make sure `apkmirror_org` and `apkmirror_repo` in `config/apps.json` match the URL.
+
+**"download button not found" / "final download link not found"**
+APKMirror changed its page layout, so `scripts/apkmirror.py` needs an update. Please open an issue with the run log.
+
+**Pinning a version**
+Pin a version that both the patches support (`java -jar morphe-desktop-*-all.jar list-versions --patches patches.mpp -f <package>`) and APKMirror hosts. As a last resort add `"extra_args": ["--force"]` to the app to patch a different version, but expect broken or skipped patches.
 
 **Publishing fails with HTTP 403**
 Allow write access: **Settings > Actions > General > Workflow permissions > Read and write**.

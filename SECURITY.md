@@ -19,5 +19,5 @@ In scope: leaking or mishandling of signing keys and secrets, workflow injection
 ## Supply chain notes
 
 - Morphe CLI and patches are downloaded from the repositories in `config/apps.json`. Review them before trusting new sources.
-- Stock APKs come from APKPure via apkeep and are checked only for archive integrity, not against Google's signing certificate.
+- Stock APKs come from APKMirror (`scripts/apkmirror.py`) and are checked only for archive integrity, not against Google's signing certificate.
 - Pin GitHub Actions to full commit SHAs if you need stricter guarantees; Dependabot keeps them updated.

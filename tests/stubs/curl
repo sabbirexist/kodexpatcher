@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Test stub for curl, playing the part of apkmirror.com. Every call is logged.
+#   STUB_APKMIRROR_DOWN=1      every request gets a Cloudflare challenge (403)
+#   STUB_APKMIRROR_VERSIONS    space-separated versions that have a release page
+#   STUB_UNIVERSAL=1           releases have one universal variant instead of per-arch ones
+#   STUB_CORRUPT=1             the final file is not a valid archive
+echo "curl $*" >> "${STUB_LOG:?}"
+url="" out="" fmt=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o) out=$2; shift 2 ;;
+    -w) fmt=$2; shift 2 ;;
+    -c | -b | -H | -e | --connect-timeout | --max-time) shift 2 ;;
+    -*) shift ;;
+    *) url=$1; shift ;;
+  esac
+done
+
+code=200 body=""
+known="${STUB_APKMIRROR_VERSIONS-21.30.216 21.29.100 9.30.53 9.20.10 20.1.2}"
+repo=youtube
+if [[ $url == */youtube-music/* ]]; then repo=youtube-music; fi
+
+row() { # <type> <href> <arch> <dpi>
+  printf '<div class="table-row headerFont"><div class="table-cell rowheight"><div class="tag"><span class="apkm-badge">%s</span> <a class="accent_color" href="%s">x</a></div></div><div class="table-cell">%s</div><div class="table-cell">Android 8.0+</div><div class="table-cell">%s</div></div>' "$1" "$2" "$3" "$4"
+}
+
+if [ "${STUB_APKMIRROR_DOWN:-0}" = "1" ]; then
+  code=403 body="<title>Just a moment...</title>"
+elif [[ $url == */download.php* ]]; then
+  if [ "${STUB_CORRUPT:-0}" = "1" ]; then
+    echo "not a zip" > "$out"
+  else
+    python3 - "$out" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("AndroidManifest.xml", "stub")
+PY
+  fi
+elif [[ $url == */download/* ]]; then
+  body='<div class="card-with-tabs"><span><a rel="nofollow" href="/wp-content/themes/APKMirror/download.php?id=1&key=k">here</a></span></div>'
+elif [[ $url == */variant-* ]]; then
+  body="<a class=\"btn btn-flat downloadButton\" href=\"${url%variant-*}download/?key=1\">Download APK</a>"
+elif [[ $url == *-release/ ]]; then
+  ver=${url%-release/}
+  ver=${ver##*/"$repo"-}
+  ver=${ver//-/.}
+  if [[ " $known " != *" $ver "* ]]; then
+    code=404
+  elif [ "${STUB_UNIVERSAL:-0}" = "1" ]; then
+    body=$(row APK "${url}variant-universal/" universal nodpi)
+  else
+    body=$(row BUNDLE "${url}variant-bundle/" arm64-v8a 480dpi)$(row APK "${url}variant-x86/" x86 nodpi)$(row APK "${url}variant-arm64-v8a/" arm64-v8a nodpi)$(row APK "${url}variant-armeabi-v7a/" armeabi-v7a nodpi)
+    body="<div class=\"variants-table\"><div class=\"table-row headerFont\"><div class=\"table-cell\">Variant</div><div class=\"table-cell\">Arch</div><div class=\"table-cell\">Min</div><div class=\"table-cell\">DPI</div></div>$body</div>"
+  fi
+else
+  code=404
+fi
+
+if [ -n "$out" ] && [ -n "$body" ]; then printf '%s' "$body" > "$out"; body=""; fi
+printf '%s' "$body"
+fmt=${fmt//%\{http_code\}/$code}
+fmt=${fmt//%\{url_effective\}/$url}
+printf '%s' "$fmt"

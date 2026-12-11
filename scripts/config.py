@@ -12,6 +12,7 @@ from typing import Any
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ARCHS = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
+SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")  # APKMirror org/repo path segments
 
 
 def load(path: str) -> dict[str, Any]:
@@ -128,6 +129,14 @@ def cmd_validate(cfg: dict[str, Any], _args: argparse.Namespace) -> int:
         extra = app.get("extra_args", [])
         if not isinstance(extra, list) or not all(isinstance(x, str) for x in extra):
             errors.append(f"{where}: extra_args must be a list of strings")
+
+        for key in ("apkmirror_org", "apkmirror_repo"):
+            value = app.get(key)
+            if not isinstance(value, str) or not SLUG_RE.match(value):
+                errors.append(
+                    f"{where}: '{key}' is required: lowercase letters, digits and dashes "
+                    "(from the app's APKMirror URL, e.g. google-inc / youtube)"
+                )
 
         options = app.get("options_file")
         if options is not None and (not isinstance(options, str) or options.startswith("/")):
