@@ -10,7 +10,7 @@ build: ## Patch all enabled apps into dist/ (APP=youtube to build one)
 lint: ## Validate config and run ShellCheck
 	python3 scripts/config.py --file config/apps.json validate
 	shellcheck -x -S warning scripts/*.sh tests/smoke.sh tests/stubs/*
-	python3 -c "import ast; ast.parse(open('scripts/apk-mirror.py').read())"
+	python3 -c "import ast, sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]" scripts/*.py
 
 test: ## Run the stubbed smoke tests (no network needed)
 	bash tests/smoke.sh

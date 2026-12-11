@@ -5,6 +5,7 @@
 #
 # Env: FORCE=true   rebuild even if a release for these patches already exists
 #      CHANNEL=dev  follow pre-releases instead of stable (overrides config)
+#      REPOST=true  never build: only report the release tag (used to re-post to Telegram)
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -20,9 +21,22 @@ repo_args=()
 if [ -n "${GITHUB_REPOSITORY:-}" ]; then repo_args=(--repo "$GITHUB_REPOSITORY"); fi
 
 skip=false
-if [ "${FORCE:-false}" != "true" ] && gh release view "$release_tag" "${repo_args[@]}" >/dev/null 2>&1; then
+incomplete=false
+if [ "${REPOST:-false}" = "true" ]; then
   skip=true
-  info "Release $release_tag already exists, nothing to build."
+  info "Repost mode: skipping the build."
+elif [ "${FORCE:-false}" != "true" ] && gh release view "$release_tag" "${repo_args[@]}" >/dev/null 2>&1; then
+  # An existing release only counts when it carries every APK we would build.
+  expected=$(( $(app_ids | wc -l) * $(arch_list | wc -l) ))
+  actual=$(gh release view "$release_tag" "${repo_args[@]}" --json assets \
+    -q '[.assets[].name | select(endswith(".apk"))] | length' 2>/dev/null || true)
+  if [[ "$actual" =~ ^[0-9]+$ ]] && [ "$actual" -lt "$expected" ]; then
+    incomplete=true
+    warn "Release $release_tag has $actual of $expected APKs, rebuilding it."
+  else
+    skip=true
+    info "Release $release_tag already exists, nothing to build."
+  fi
 fi
 
 emit() {
@@ -35,3 +49,4 @@ emit cli_tag "$cli_tag"
 emit patches_tag "$patches_tag"
 emit release_tag "$release_tag"
 emit skip "$skip"
+emit incomplete "$incomplete"

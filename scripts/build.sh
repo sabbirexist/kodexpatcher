@@ -62,6 +62,7 @@ for id in "${ids[@]}"; do
   for arch in "${archs[@]}"; do
     apk=$(bash "$SCRIPT_DIR/fetch-apk.sh" "$id" "$package" "$version" "$arch")
     bash "$SCRIPT_DIR/patch-apk.sh" "$id" "$apk" "$DIST_DIR/$id-$version-$arch.apk" "$arch"
+    bash "$SCRIPT_DIR/verify-apk.sh" "$DIST_DIR/$id-$version-$arch.apk" "$arch"
     printf -- '- %s %s (%s)\n' "$name" "$version" "$arch" >> "$WORK_DIR/notes.md"
   done
   group_end

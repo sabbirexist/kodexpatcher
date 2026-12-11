@@ -5,11 +5,13 @@ shift 2 # drop: -jar <jar>
 command=$1
 shift
 
-make_zip() { # <path>
-  python3 - "$1" <<'PY'
+make_zip() { # <path> [native-lib-arch]
+  python3 - "$1" "${2:-}" <<'PY'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("AndroidManifest.xml", "stub")
+    if sys.argv[2]:
+        z.writestr(f"lib/{sys.argv[2]}/libstub.so", "stub")
 PY
 }
 
@@ -29,17 +31,19 @@ case "$command" in
     fi
     ;;
   patch)
-    out="" input=""
+    out="" input="" strip=""
     while [ $# -gt 0 ]; do
       case "$1" in
         -o) out=$2; shift 2 ;;
         -r) echo '{}' > "$2"; shift 2 ;;
-        -p | --striplibs | --keystore | --keystore-password | --keystore-entry-alias | --keystore-entry-password | --options-file) shift 2 ;;
+        --striplibs) strip=$2; shift 2 ;;
+        -p | --keystore | --keystore-password | --keystore-entry-alias | --keystore-entry-password | --options-file) shift 2 ;;
         *) input=$1; shift ;;
       esac
     done
     [ -f "$input" ] || { echo "stub: input $input missing" >&2; exit 1; }
-    make_zip "$out"
+    if [ "${STUB_WRONGARCH:-0}" = "1" ]; then strip=""; fi
+    make_zip "$out" "$strip"
     echo "INFO: Saved to $out"
     ;;
   options-create)

@@ -27,7 +27,7 @@ from urllib.parse import urljoin
 
 BASE = "https://www.apkmirror.com"
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:108.0) Gecko/20100101 Firefox/108.0"
-UNIVERSAL = {"universal", "noarch", "arm64-v8a + armeabi-v7a"}
+UNIVERSAL = {"universal", "noarch"}
 DPI_OK = {"nodpi", "anydpi"}
 BLOCK_MARKERS = ("Enable JavaScript and cookies to continue", "Just a moment...", "cf-chl")
 MARK = "\n__CURL__"
@@ -181,13 +181,18 @@ def release_url(org: str, repo: str, version: str) -> str:
     return f"{BASE}/apk/{org}/{repo}/{repo}-{version.replace('.', '-')}-release/"
 
 
+def arch_matches(label: str, arch: str) -> bool:
+    """True when an APKMirror arch label ("arm64-v8a", "arm64-v8a + armeabi-v7a", "universal") covers arch."""
+    tokens = {t.strip() for t in label.split("+")}
+    return arch in tokens or bool(tokens & UNIVERSAL)
+
+
 def pick_variant(rows: list[dict], arch: str) -> dict | None:
-    wanted = {arch} | UNIVERSAL
+    """First APK variant that runs on arch. Never falls back to a variant built for another architecture."""
     for row in rows:
-        if row["type"] == "APK" and row["arch"] in wanted and row["dpi"] in DPI_OK:
+        if row["type"] == "APK" and arch_matches(row["arch"], arch) and row["dpi"] in DPI_OK:
             return row
-    apks = [r for r in rows if r["type"] == "APK"]
-    return apks[0] if len(apks) == 1 else None
+    return None
 
 
 def find_download_page(html: str) -> str:

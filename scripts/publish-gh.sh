@@ -4,6 +4,7 @@
 # Env (required): RELEASE_TAG, PATCHES_TAG, CLI_TAG   (see resolve-rel.sh)
 # Env (optional): CHANNEL=dev marks the release as a pre-release
 #                 FORCE=true replaces an existing release with the same tag
+#                 ALLOW_PARTIAL=true publish even if fewer APKs than apps x archs exist
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -15,6 +16,13 @@ require_cmd gh
 
 mapfile -t assets < <(find "$DIST_DIR" -maxdepth 1 -type f \( -name '*.apk' -o -name 'SHA256SUMS' \) | sort)
 [ "${#assets[@]}" -gt 0 ] || die "Nothing to publish in $DIST_DIR. Run scripts/build.sh first."
+
+# Refuse to publish a partial set of APKs (set ALLOW_PARTIAL=true for single-app local runs)
+expected=$(( $(app_ids | wc -l) * $(arch_list | wc -l) ))
+found=$(find "$DIST_DIR" -maxdepth 1 -type f -name '*.apk' | wc -l)
+if [ "${ALLOW_PARTIAL:-false}" != "true" ] && [ "$found" -ne "$expected" ]; then
+  die "Expected $expected APKs in $DIST_DIR but found $found."
+fi
 
 repo_args=()
 if [ -n "${GITHUB_REPOSITORY:-}" ]; then repo_args=(--repo "$GITHUB_REPOSITORY"); fi

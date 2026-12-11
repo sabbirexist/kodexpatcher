@@ -3,6 +3,10 @@
 echo "gh $*" >> "${STUB_LOG:?}"
 case "${1:-} ${2:-}" in
   "release view")
+    if [[ "$*" == *"--json assets"* ]]; then
+      echo "${STUB_ASSET_COUNT:-4}"
+      exit 0
+    fi
     if [[ "$*" == *"--json"* ]]; then
       if [[ "$*" == *patches* ]]; then echo "v1.0.0"; else echo "v2.0.0"; fi
       exit 0

@@ -12,7 +12,7 @@ export STUB_LOG="$tmp/calls.log"
 export WORK_DIR="$tmp/work" DIST_DIR="$tmp/dist" RETRY_DELAY=0
 export KEYSTORE_FILE="$tmp/test.p12" KEYSTORE_PASSWORD="secret"
 unset GITHUB_ACTIONS GITHUB_OUTPUT GITHUB_STEP_SUMMARY GITHUB_PATH GITHUB_REPOSITORY CI CHANNEL PINS FORCE
-unset STUB_APKMIRROR_DOWN STUB_APKMIRROR_VERSIONS STUB_UNIVERSAL STUB_CORRUPT
+unset STUB_APKMIRROR_DOWN STUB_APKMIRROR_VERSIONS STUB_UNIVERSAL STUB_CORRUPT STUB_ONLY_ARM64 STUB_WRONGARCH STUB_ASSET_COUNT REPOST ALLOW_PARTIAL
 : > "$STUB_LOG"
 echo stub > "$KEYSTORE_FILE"
 
@@ -38,6 +38,13 @@ assert_out "skip=true" "$out" "resolve: skips when release exists"
 
 out=$(STUB_RELEASE_EXISTS=1 FORCE=true "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "skip=false" "$out" "resolve: FORCE overrides skip"
+
+out=$(STUB_RELEASE_EXISTS=1 STUB_ASSET_COUNT=2 "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
+assert_out "skip=false" "$out" "resolve: rebuilds a release with missing APKs"
+assert_out "incomplete=true" "$out" "resolve: flags the incomplete release"
+
+out=$(STUB_RELEASE_EXISTS=1 REPOST=true "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
+assert_out "skip=true" "$out" "resolve: repost mode never builds"
 
 out=$(CHANNEL=dev "$ROOT/scripts/resolve-rel.sh" 2>/dev/null)
 assert_out "patches_tag=v1.1.0-dev.1" "$out" "resolve: dev channel follows pre-releases"
@@ -81,6 +88,20 @@ STUB_UNIVERSAL=1 "$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
 assert_file "$DIST_DIR/youtube-21.30.216-arm64-v8a.apk" "universal: arm64-v8a built from the universal APK"
 assert_file "$DIST_DIR/youtube-21.30.216-armeabi-v7a.apk" "universal: armeabi-v7a built from the universal APK"
 assert_log "variant-universal/" "universal: universal variant requested"
+
+# 5a2. a release with only an arm64-v8a APK must never be used for armeabi-v7a
+reset
+if STUB_ONLY_ARM64=1 "$ROOT/scripts/build.sh" youtube >"$tmp/onlyarm.log" 2>&1; then
+  fail "build should fail when no variant matches armeabi-v7a"
+fi
+assert_out "no APK variant for armeabi-v7a" "$(cat "$tmp/onlyarm.log")" "arch: arm64-only release rejected for armeabi-v7a"
+
+# 5a3. a patched APK without native libs for its arch fails verification
+reset
+if STUB_WRONGARCH=1 "$ROOT/scripts/build.sh" youtube >"$tmp/wrongarch.log" 2>&1; then
+  fail "build should fail when the patched APK has no native libs"
+fi
+assert_out "has no lib/arm64-v8a/" "$(cat "$tmp/wrongarch.log")" "arch: APK without native libs fails verification"
 
 # 5b. Cloudflare blocks every request: the build fails clearly
 reset
@@ -168,6 +189,35 @@ assert_log "SHA256SUMS" "publish: checksums attached"
 assert_log "youtube-music-9.30.53-arm64-v8a.apk" "publish: arm64-v8a APKs attached"
 assert_log "youtube-music-9.30.53-armeabi-v7a.apk" "publish: armeabi-v7a APKs attached"
 assert_file "$WORK_DIR/release-notes.md" "publish: notes written"
+
+# 8b. publishing a partial set of APKs is refused
+reset
+"$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
+if RELEASE_TAG=patches-v1.0.0 PATCHES_TAG=v1.0.0 CLI_TAG=v2.0.0 "$ROOT/scripts/publish-gh.sh" >/dev/null 2>&1; then
+  fail "publish should refuse a partial set of APKs"
+fi
+pass "publish: partial APK set refused"
+
+# 9. Telegram caption -----------------------------------------------------------
+reset
+"$ROOT/scripts/build.sh" >/dev/null 2>&1
+caption=$(python3 - "$ROOT/scripts/publish-tg.py" "$DIST_DIR" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("tg", sys.argv[1])
+tg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tg)
+files = sorted(Path(sys.argv[2]).glob("*.apk"))
+print(tg.build_caption(files, {"PATCHES_TAG": "v1.0.0", "CLI_TAG": "v2.0.0", "GITHUB_REPOSITORY": "o/r", "RELEASE_TAG": "patches-v1.0.0"}))
+assert [len(c) for c in tg.chunks(list(range(11)))] == [9, 2]
+PY
+)
+assert_out "<b>KODEX PATCHER | v1.0.0</b>" "$caption" "telegram: caption title"
+assert_out "<b>YouTube Music</b> <code>9.30.53</code>" "$caption" "telegram: caption lists apps and versions"
+assert_out "armeabi-v7a ·" "$caption" "telegram: caption lists architectures"
+assert_out "releases/tag/patches-v1.0.0" "$caption" "telegram: caption links the release"
+out=$(env -u BOT_TOKEN python3 "$ROOT/scripts/publish-tg.py" 2>&1)
+assert_out "skipped" "$out" "telegram: skipped without secrets"
 
 echo
 echo "All smoke tests passed."

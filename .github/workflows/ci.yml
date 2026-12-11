@@ -23,7 +23,7 @@ jobs:
         run: shellcheck -x -S warning scripts/*.sh tests/smoke.sh tests/stubs/*
 
       - name: Check Python syntax
-        run: python3 -c "import ast; ast.parse(open('scripts/apk-mirror.py').read())"
+        run: python3 -c "import ast, sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]" scripts/*.py
 
       - name: Smoke tests
         run: bash tests/smoke.sh
