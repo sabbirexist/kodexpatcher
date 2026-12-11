@@ -113,5 +113,5 @@ jobs:
           CLI_TAG: ${{ steps.rel.outputs.cli_tag }}
         run: |
           python3 -m venv "$RUNNER_TEMP/tg"
-          "$RUNNER_TEMP/tg/bin/pip" install -q kurigram==2.2.28
+          "$RUNNER_TEMP/tg/bin/pip" install -q "kurigram[fast]==2.2.28"
           "$RUNNER_TEMP/tg/bin/python" scripts/telegram_publish.py

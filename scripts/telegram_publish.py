@@ -5,6 +5,8 @@ import hashlib
 import os
 import re
 import sys
+from datetime import datetime, timezone
+from html import escape
 from pathlib import Path
 
 NAME_RE = re.compile(
@@ -22,34 +24,30 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def build_caption(files, env, hashes=True):
-    apps, sums = {}, []
+def build_caption(files, env):
+    apps = {}
     for f in files:
         m = NAME_RE.match(f.name)
         if not m:
             continue
         title = TITLES.get(m["app"], m["app"])
-        apps.setdefault((title, m["ver"]), []).append(m["arch"])
-        if hashes:
-            sums.append(f"{title} {m['arch']}\n`{sha256(f)}`")
+        size = f.stat().st_size / 1048576
+        apps.setdefault((title, m["ver"]), []).append(f"{m['arch']} · {size:.1f} MB")
 
-    lines = ["**New patched build**", ""]
-    lines += [f"**{t}** `{v}`\n{', '.join(a)}" for (t, v), a in apps.items()]
-    lines.append("")
-    if env.get("PATCHES_TAG"):
-        lines.append(f"Patches: `{env['PATCHES_TAG']}`")
-    if env.get("CLI_TAG"):
-        lines.append(f"CLI: `{env['CLI_TAG']}`")
-    if sums:
-        lines += ["", "**SHA-256**", *sums]
+    patches = escape(env.get("PATCHES_TAG") or "-")
+    cli = escape(env.get("CLI_TAG") or "-")
+    built = datetime.now(timezone.utc).strftime("%d %b %Y")
+
+    lines = [f"<b>KODEX PATCHER | {patches}</b>", ""]
+    for (title, version), rows in apps.items():
+        body = "\n".join(rows)
+        lines.append(f"<blockquote><b>{escape(title)}</b> <code>{version}</code>\n{body}</blockquote>")
+    lines.append(f"<blockquote>Patches <code>{patches}</code> · CLI <code>{cli}</code>\nBuilt {built}</blockquote>")
+
     repo, tag = env.get("GITHUB_REPOSITORY"), env.get("RELEASE_TAG")
     if repo and tag:
-        lines += ["", f"[Release page](https://github.com/{repo}/releases/tag/{tag})"]
-    text = "\n".join(lines)
-    # Telegram caps captions at 1024 characters
-    if len(text) > 1024:
-        return build_caption(files, env, False) if hashes else text[:1024]
-    return text
+        lines += ["", f'<a href="https://github.com/{repo}/releases/tag/{tag}">Release page</a>']
+    return "\n".join(lines)
 
 
 def chunks(items):
@@ -67,7 +65,7 @@ async def send(files, caption):
     chat = os.environ["CHANNEL_ID"].strip()
     if chat.lstrip("-").isdigit():
         chat = int(chat)
-    md = enums.ParseMode.MARKDOWN
+    md = enums.ParseMode.HTML
 
     async with Client(
         "publisher",
