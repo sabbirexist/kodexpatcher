@@ -4,6 +4,7 @@
 #   STUB_APKMIRROR_VERSIONS    space-separated versions that have a release page
 #   STUB_UNIVERSAL=1           releases have one universal variant instead of per-arch ones
 #   STUB_CORRUPT=1             the final file is not a valid archive
+#   STUB_ONLY_ARM64=1          releases offer a single arm64-v8a APK and nothing else
 echo "curl $*" >> "${STUB_LOG:?}"
 url="" out="" fmt=""
 while [ $# -gt 0 ]; do
@@ -49,6 +50,9 @@ elif [[ $url == *-release/ ]]; then
     code=404
   elif [ "${STUB_UNIVERSAL:-0}" = "1" ]; then
     body=$(row APK "${url}variant-universal/" universal nodpi)
+  elif [ "${STUB_ONLY_ARM64:-0}" = "1" ]; then
+    body=$(row APK "${url}variant-arm64-v8a/" arm64-v8a nodpi)
+    body="<div class=\"variants-table\"><div class=\"table-row headerFont\"><div class=\"table-cell\">Variant</div></div>$body</div>"
   else
     body=$(row BUNDLE "${url}variant-bundle/" arm64-v8a 480dpi)$(row APK "${url}variant-x86/" x86 nodpi)$(row APK "${url}variant-arm64-v8a/" arm64-v8a nodpi)$(row APK "${url}variant-armeabi-v7a/" armeabi-v7a nodpi)
     body="<div class=\"variants-table\"><div class=\"table-row headerFont\"><div class=\"table-cell\">Variant</div><div class=\"table-cell\">Arch</div><div class=\"table-cell\">Min</div><div class=\"table-cell\">DPI</div></div>$body</div>"

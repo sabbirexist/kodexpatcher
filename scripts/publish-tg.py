@@ -5,6 +5,7 @@ import hashlib
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
@@ -96,9 +97,22 @@ def main():
     if not files:
         print("::error::No APKs found to publish")
         return 1
-    asyncio.run(send(files, build_caption(files, os.environ)))
-    print(f"Posted {len(files)} APK(s) to Telegram")
-    return 0
+    caption = build_caption(files, os.environ)
+    attempts = int(os.environ.get("TG_ATTEMPTS") or 3)
+    for attempt in range(1, attempts + 1):
+        try:
+            asyncio.run(send(files, caption))
+        except Exception as exc:  # noqa: BLE001 - network and Telegram errors are all retried
+            print(f"::warning::Telegram attempt {attempt}/{attempts} failed: {exc!r}")
+            if attempt == attempts:
+                print("::error::Telegram upload failed. Re-run the Build workflow with 'repost' enabled.")
+                return 1
+            delay = getattr(exc, "value", None)  # FloodWait carries the required wait
+            time.sleep(min(int(delay), 300) if isinstance(delay, int) else float(os.environ.get("TG_DELAY") or 20) * attempt)
+        else:
+            print(f"Posted {len(files)} APK(s) to Telegram")
+            return 0
+    return 1
 
 
 if __name__ == "__main__":

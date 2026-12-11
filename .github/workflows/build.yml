@@ -17,6 +17,10 @@ on:
         description: "Morphe channel: stable or dev (blank = value from config/apps.json)"
         type: string
         required: false
+      repost:
+        description: "Skip the build and re-post the latest release's APKs to Telegram"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -42,6 +46,7 @@ jobs:
         env:
           FORCE: ${{ inputs.force }}
           CHANNEL: ${{ inputs.channel }}
+          REPOST: ${{ inputs.repost }}
         run: bash scripts/resolve-rel.sh
 
       - name: Set up Java
@@ -85,7 +90,7 @@ jobs:
           PATCHES_TAG: ${{ steps.rel.outputs.patches_tag }}
           CLI_TAG: ${{ steps.rel.outputs.cli_tag }}
           CHANNEL: ${{ steps.rel.outputs.channel }}
-          FORCE: ${{ inputs.force }}
+          FORCE: ${{ inputs.force || steps.rel.outputs.incomplete }}
         run: bash scripts/publish-gh.sh
 
       - name: Upload build logs
@@ -101,8 +106,14 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.p12"
 
+      - name: Download release APKs for repost
+        if: inputs.repost
+        env:
+          RELEASE_TAG: ${{ steps.rel.outputs.release_tag }}
+        run: gh release download "$RELEASE_TAG" --pattern '*.apk' --dir dist
+
       - name: Post APKs to Telegram
-        if: steps.rel.outputs.skip != 'true'
+        if: steps.rel.outputs.skip != 'true' || inputs.repost
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           API_ID: ${{ secrets.API_ID }}
