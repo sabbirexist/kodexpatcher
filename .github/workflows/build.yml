@@ -100,3 +100,18 @@ jobs:
       - name: Remove signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.p12"
+
+      - name: Post APKs to Telegram
+        if: steps.rel.outputs.skip != 'true'
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          API_ID: ${{ secrets.API_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+          CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+          RELEASE_TAG: ${{ steps.rel.outputs.release_tag }}
+          PATCHES_TAG: ${{ steps.rel.outputs.patches_tag }}
+          CLI_TAG: ${{ steps.rel.outputs.cli_tag }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tg"
+          "$RUNNER_TEMP/tg/bin/pip" install -q kurigram==2.2.28
+          "$RUNNER_TEMP/tg/bin/python" scripts/telegram_publish.py
