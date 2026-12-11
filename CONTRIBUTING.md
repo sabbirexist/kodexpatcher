@@ -22,7 +22,7 @@ make test   # smoke tests with stubbed gh/java/apkeep, no network
 
 ## Adding another app
 
-Add an entry to `apps` in `config/apps.json` (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md)), run `python3 scripts/config.py validate`, and make sure the Morphe patches actually target that package.
+Add an entry to `apps` in `config/apps.json` (see [docs/CONFIGURATION.md](docs/CONFIGURATION.md); include `apkmirror_org` and `apkmirror_repo` from the app's APKMirror URL), run `python3 scripts/config.py validate`, and make sure the Morphe patches actually target that package.
 
 ## Reporting problems
 

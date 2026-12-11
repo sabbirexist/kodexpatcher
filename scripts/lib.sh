@@ -73,6 +73,8 @@ cfg()     { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" get "$@"; }
 app_ids() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" apps; }
 arch_list() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" archs; }
 app_get() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" app "$1" "$2"; }
+# Stock APK sources in the order they are tried: apkmirror (apkmd) and/or apkpure (apkeep).
+apk_sources() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" apk-sources; }
 
 # channel: CHANNEL env beats config; defaults to stable
 get_channel() {
@@ -100,4 +102,25 @@ resolve_tools() {
     die "Morphe CLI/patches not found in $TOOLS_DIR. Run scripts/fetch-tools.sh first."
   fi
   export CLI_JAR MPP
+}
+
+# ---------------------------------------------------------------- stock APK sources
+# source_available <apkmirror|apkpure>: is the tool needed for that source installed?
+source_available() {
+  case "$1" in
+    apkmirror) command -v apkmd >/dev/null 2>&1 && command -v curl >/dev/null 2>&1 ;;
+    apkpure)   command -v apkeep >/dev/null 2>&1 ;;
+    *)         return 1 ;;
+  esac
+}
+
+# apkmirror_has_version <org> <repo> <version>
+# apkmd has no "list versions" command; it builds the release page URL from the
+# version, so we probe the same URL. HTTP 200 means the release page exists
+# (a redirect to a single-variant page counts, as apkmd handles it too).
+apkmirror_has_version() {
+  local org=$1 repo=$2 version=$3 code
+  code=$(curl -sL --max-time 30 -o /dev/null -w '%{http_code}' \
+    "https://www.apkmirror.com/apk/$org/$repo/$repo-${version//./-}-release/" 2>/dev/null) || return 1
+  [ "$code" = "200" ]
 }

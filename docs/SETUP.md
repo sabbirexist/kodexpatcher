@@ -4,6 +4,7 @@
 
 - A GitHub account and the [GitHub CLI](https://cli.github.com) (`gh auth login`)
 - A JDK (any recent one) for `keytool`, used once to create the signing key
+- For local builds: [apkmd](https://github.com/tanishqmanuja/apkmirror-downloader) (`make apkmd`) for APKMirror and apkeep (`make apkeep`) for APKPure. The workflow installs both itself.
 - An Android device (arm64-v8a or armeabi-v7a; the default config builds both)
 
 ## 1. Create the repository
