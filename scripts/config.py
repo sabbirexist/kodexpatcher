@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+ARCHS = {"arm64-v8a", "armeabi-v7a", "x86", "x86_64"}
 REPO_RE = re.compile(r"^[\w.-]+/[\w.-]+$")
 
 
@@ -57,6 +58,16 @@ def cmd_apps(cfg: dict[str, Any], _args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_archs(cfg: dict[str, Any], _args: argparse.Namespace) -> int:
+    """List target architectures: 'archs' if set, otherwise the single 'arch'."""
+    archs = cfg.get("archs")
+    if archs is None and cfg.get("arch"):
+        archs = [cfg["arch"]]
+    for arch in archs or []:
+        print(arch)
+    return 0
+
+
 def cmd_app(cfg: dict[str, Any], args: argparse.Namespace) -> int:
     for app in cfg.get("apps", []):
         if app.get("id") == args.id:
@@ -71,8 +82,14 @@ def cmd_validate(cfg: dict[str, Any], _args: argparse.Namespace) -> int:
 
     if cfg.get("channel", "stable") not in ("stable", "dev"):
         errors.append("channel must be 'stable' or 'dev'")
-    if not isinstance(cfg.get("arch"), str) or not cfg["arch"]:
-        errors.append("arch must be a non-empty string, e.g. 'arm64-v8a'")
+    archs = cfg.get("archs", [cfg["arch"]] if "arch" in cfg else None)
+    if (
+        not isinstance(archs, list)
+        or not archs
+        or not all(isinstance(a, str) and a in ARCHS for a in archs)
+        or len(set(archs)) != len(archs)
+    ):
+        errors.append(f"archs must be a non-empty list of unique values from {sorted(ARCHS)}")
 
     sources = cfg.get("sources", {})
     for key in ("cli_repo", "patches_repo"):
@@ -136,6 +153,9 @@ def main() -> int:
 
     p_apps = sub.add_parser("apps", help="list enabled app ids")
     p_apps.set_defaults(func=cmd_apps)
+
+    p_archs = sub.add_parser("archs", help="list target architectures")
+    p_archs.set_defaults(func=cmd_archs)
 
     p_app = sub.add_parser("app", help="print one field of one app")
     p_app.add_argument("id")

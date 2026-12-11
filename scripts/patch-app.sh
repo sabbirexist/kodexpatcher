@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Patches and signs one APK with the Morphe CLI.
 #
-# Usage: scripts/patch-app.sh <app-id> <input.apk|xapk|apkm> <output.apk>
+# Usage: scripts/patch-app.sh <app-id> <input.apk|xapk|apkm> <output.apk> [arch]
+#        arch defaults to the first entry of "archs" in the config.
 # Env:   KEYSTORE_FILE, KEYSTORE_PASSWORD, KEY_ALIAS  signing key (mandatory in CI)
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd java python3 unzip
 
-[ $# -eq 3 ] || die "Usage: patch-app.sh <app-id> <input> <output.apk>"
+[ $# -ge 3 ] && [ $# -le 4 ] || die "Usage: patch-app.sh <app-id> <input> <output.apk> [arch]"
 id=$1
 input=$2
 output=$3
@@ -16,11 +17,11 @@ output=$3
 resolve_tools
 mkdir -p "$LOG_DIR" "$(dirname "$output")"
 
-arch=$(cfg arch)
+arch=${4:-$(arch_list | head -1)}
 options_rel=$(app_get "$id" options_file)
 mapfile -t extra_args < <(app_get "$id" extra_args)
 
-args=(patch -p "$MPP" --striplibs "$arch" -r "$LOG_DIR/$id-result.json" -o "$output")
+args=(patch -p "$MPP" --striplibs "$arch" -r "$LOG_DIR/$id-$arch-result.json" -o "$output")
 
 if [ -n "${KEYSTORE_FILE:-}" ]; then
   [ -f "$KEYSTORE_FILE" ] || die "KEYSTORE_FILE does not exist: $KEYSTORE_FILE"
@@ -45,7 +46,7 @@ fi
 args+=("${extra_args[@]}")
 
 info "Patching $(basename "$input")"
-java -jar "$CLI_JAR" "${args[@]}" "$input" 2>&1 | tee "$LOG_DIR/$id-patch.log"
+java -jar "$CLI_JAR" "${args[@]}" "$input" 2>&1 | tee "$LOG_DIR/$id-$arch-patch.log"
 
 [ -s "$output" ] || die "Patching finished but $output was not created"
 unzip -tq "$output" >/dev/null 2>&1 || die "Patched output is not a valid APK: $output"

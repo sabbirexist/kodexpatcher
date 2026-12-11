@@ -43,14 +43,18 @@ assert_out "patches_tag=v1.1.0-dev.1" "$out" "resolve: dev channel follows pre-r
 # 3. full build ---------------------------------------------------------------
 reset
 "$ROOT/scripts/build.sh" >/dev/null 2>&1
-assert_file "$DIST_DIR/youtube-21.30.216-arm64-v8a.apk" "build: YouTube APK produced"
-assert_file "$DIST_DIR/youtube-music-9.30.53-arm64-v8a.apk" "build: YouTube Music APK produced"
+assert_file "$DIST_DIR/youtube-21.30.216-arm64-v8a.apk" "build: YouTube arm64-v8a APK produced"
+assert_file "$DIST_DIR/youtube-21.30.216-armeabi-v7a.apk" "build: YouTube armeabi-v7a APK produced"
+assert_file "$DIST_DIR/youtube-music-9.30.53-arm64-v8a.apk" "build: YouTube Music arm64-v8a APK produced"
+assert_file "$DIST_DIR/youtube-music-9.30.53-armeabi-v7a.apk" "build: YouTube Music armeabi-v7a APK produced"
 assert_file "$DIST_DIR/SHA256SUMS" "build: checksums written"
 (cd "$DIST_DIR" && if command -v sha256sum >/dev/null; then sha256sum -c SHA256SUMS; else shasum -a 256 -c SHA256SUMS; fi) >/dev/null \
   || fail "SHA256SUMS does not verify"
 pass "build: checksums verify"
 assert_log "apkeep -a com.google.android.youtube@21.30.216 -d apk-pure -o acknowledge_dangers=true,arch=arm64-v8a" "build: fetched pinned-by-patches YouTube version"
-assert_log "--striplibs arm64-v8a" "build: native libs stripped to configured arch"
+assert_log "--striplibs arm64-v8a" "build: native libs stripped to arm64-v8a"
+assert_log "--striplibs armeabi-v7a" "build: native libs stripped to armeabi-v7a"
+assert_log "apkeep -a com.google.android.youtube@21.30.216 -d apk-pure -o acknowledge_dangers=true,arch=armeabi-v7a" "build: fetched armeabi-v7a stock APK"
 assert_log "--keystore $KEYSTORE_FILE" "build: signed with provided keystore"
 [ ! -e "$WORK_DIR/tools/patches-1.0.0-sources.mpp" ] || fail "sources bundle should have been removed"
 pass "build: sources bundle ignored"
@@ -59,6 +63,7 @@ pass "build: sources bundle ignored"
 reset
 PINS="youtube=20.1.2" "$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
 assert_file "$DIST_DIR/youtube-20.1.2-arm64-v8a.apk" "pins: PINS overrides detected version"
+assert_file "$DIST_DIR/youtube-20.1.2-armeabi-v7a.apk" "pins: pinned version built for every arch"
 assert_log "com.google.android.youtube@20.1.2" "pins: pinned version requested from apkeep"
 [ ! -e "$DIST_DIR/youtube-music-9.30.53-arm64-v8a.apk" ] || fail "only the requested app should build"
 pass "pins: only requested app built"
@@ -86,6 +91,32 @@ reset
 STUB_VERSIONS="21.29.100" "$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
 assert_file "$DIST_DIR/youtube-21.29.100-arm64-v8a.apk" "auto: falls back to available version"
 
+# 6b. legacy single "arch" key and a one-entry "archs" list still work ----------
+reset
+python3 - "$ROOT/config/apps.json" "$tmp/legacy.json" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+del cfg["archs"]
+cfg["arch"] = "armeabi-v7a"
+json.dump(cfg, open(sys.argv[2], "w"))
+PY
+CONFIG_FILE="$tmp/legacy.json" "$ROOT/scripts/build.sh" youtube >/dev/null 2>&1
+assert_file "$DIST_DIR/youtube-21.30.216-armeabi-v7a.apk" "legacy: single arch key still builds"
+[ ! -e "$DIST_DIR/youtube-21.30.216-arm64-v8a.apk" ] || fail "legacy config built an extra arch"
+pass "legacy: only the configured arch built"
+
+# 6c. invalid archs are rejected ------------------------------------------------
+python3 - "$ROOT/config/apps.json" "$tmp/bad.json" <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1]))
+cfg["archs"] = ["arm64-v8a", "mips"]
+json.dump(cfg, open(sys.argv[2], "w"))
+PY
+if python3 "$ROOT/scripts/config.py" --file "$tmp/bad.json" validate >/dev/null 2>&1; then
+  fail "unknown arch should fail validation"
+fi
+pass "config: unknown arch rejected"
+
 # 7. CI refuses to sign with a throwaway key ----------------------------------
 reset
 if env -u KEYSTORE_FILE CI=true "$ROOT/scripts/build.sh" >/dev/null 2>&1; then
@@ -99,7 +130,8 @@ reset
 RELEASE_TAG=patches-v1.0.0 PATCHES_TAG=v1.0.0 CLI_TAG=v2.0.0 "$ROOT/scripts/publish.sh" >/dev/null 2>&1
 assert_log "gh release create patches-v1.0.0" "publish: release created with expected tag"
 assert_log "SHA256SUMS" "publish: checksums attached"
-assert_log "youtube-music-9.30.53-arm64-v8a.apk" "publish: APKs attached"
+assert_log "youtube-music-9.30.53-arm64-v8a.apk" "publish: arm64-v8a APKs attached"
+assert_log "youtube-music-9.30.53-armeabi-v7a.apk" "publish: armeabi-v7a APKs attached"
 assert_file "$WORK_DIR/release-notes.md" "publish: notes written"
 
 echo

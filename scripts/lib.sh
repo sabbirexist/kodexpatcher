@@ -71,6 +71,7 @@ sha256() {
 # ---------------------------------------------------------------- config
 cfg()     { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" get "$@"; }
 app_ids() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" apps; }
+arch_list() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" archs; }
 app_get() { python3 "$SCRIPT_DIR/config.py" --file "$CONFIG_FILE" app "$1" "$2"; }
 
 # channel: CHANNEL env beats config; defaults to stable

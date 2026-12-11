@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Downloads a stock app version from APKPure and prints the file path on stdout.
 #
-# Usage: scripts/fetch-apk.sh <app-id> <package> <version>
+# Usage: scripts/fetch-apk.sh <app-id> <package> <version> [arch]
+#        arch defaults to the first entry of "archs" in the config.
 set -euo pipefail
 # shellcheck source=lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 require_cmd apkeep unzip
 
-[ $# -eq 3 ] || die "Usage: fetch-apk.sh <app-id> <package> <version>"
+[ $# -ge 3 ] && [ $# -le 4 ] || die "Usage: fetch-apk.sh <app-id> <package> <version> [arch]"
 id=$1
 package=$2
 version=$3
-arch=$(cfg arch)
+arch=${4:-$(arch_list | head -1)}
 
-dest="$STOCK_DIR/$id"
+dest="$STOCK_DIR/$id-$arch"
 rm -rf "$dest"
 mkdir -p "$dest"
 

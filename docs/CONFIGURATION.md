@@ -6,7 +6,8 @@
 
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
-| `arch` | yes | none | CPU architecture to keep: `arm64-v8a` (most phones) or `armeabi-v7a` (old 32-bit). Other libraries are stripped. |
+| `archs` | yes | none | List of CPU architectures to build, e.g. `["arm64-v8a", "armeabi-v7a"]`. Each app is built once per entry, with other native libraries stripped, and every APK is attached to the release as `<id>-<version>-<arch>.apk`. Allowed values: `arm64-v8a` (most phones), `armeabi-v7a` (older 32-bit), `x86`, `x86_64`. |
+| `arch` | no | none | Legacy single-architecture form. Used only when `archs` is absent. |
 | `channel` | no | `stable` | `stable` follows normal Morphe releases; `dev` follows the newest release including pre-releases. |
 | `release_prefix` | no | `patches-` | Prefix of the release tag in this repo; the Morphe patches tag is appended. |
 | `sources.cli_repo` | yes | none | GitHub repo providing the Morphe CLI jar (`owner/repo`). |

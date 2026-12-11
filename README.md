@@ -12,7 +12,7 @@
 [![CI](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml/badge.svg)](https://github.com/sabbirexist/kodexpatcher/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
-![Android](https://img.shields.io/badge/Android-arm64--v8a-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Android](https://img.shields.io/badge/Android-arm64--v8a_%7C_armeabi--v7a-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square&logo=openjdk&logoColor=white)
 ![Bash](https://img.shields.io/badge/Bash-4.4+-4EAA25?style=flat-square&logo=gnubash&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
@@ -36,15 +36,15 @@ Kodex Patcher is an automated pipeline that patches **YouTube** and **YouTube Mu
 
 <div align="center">
 
-| App | Included patches | Architecture | Download |
+| App | Included patches | arm64-v8a (64-bit) | armeabi-v7a (32-bit) |
 |:---:|:---|:---:|:---:|
-| **YouTube** | Ad hiding, SponsorBlock, background playback | arm64-v8a | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
-| **YouTube Music** | Ad hiding, SponsorBlock, background playback | arm64-v8a | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
+| **YouTube** | Ad hiding, SponsorBlock, background playback | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
+| **YouTube Music** | Ad hiding, SponsorBlock, background playback | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) | [**Get APK**](https://github.com/sabbirexist/kodexpatcher/releases/latest) |
 
 </div>
 
 > [!NOTE]
-> arm64-v8a covers most modern Android phones. Not sure about yours? Check the device info in your phone's settings, or use an app like CPU-Z.
+> Most modern Android phones are **arm64-v8a**. Choose **armeabi-v7a** only for older 32-bit devices. Not sure which you have? Check your device info in Settings, or use an app like CPU-Z. File names end with the architecture, for example `youtube-<version>-arm64-v8a.apk`.
 
 ## Features
 
@@ -59,7 +59,7 @@ New Morphe patches are checked every 6 hours, and a release is built as soon as 
 <td width="50%" valign="top">
 
 **Compatible versions**<br>
-Each build uses the newest app version that the patches support.
+Each build uses the newest app version that the patches support, for both 64-bit and 32-bit devices.
 
 </td>
 </tr>
@@ -182,7 +182,7 @@ Everything lives in [`config/apps.json`](config/apps.json).
 | Goal | How |
 |:--|:--|
 | Pin a stock version | Run the workflow with `pins` = `youtube=<version>`, or set the `PINS` variable |
-| 32-bit devices | `"arch": "armeabi-v7a"` |
+| Choose architectures | `"archs": ["arm64-v8a", "armeabi-v7a"]` |
 | Follow dev builds | `"channel": "dev"` |
 | Choose patches | `make options APP=youtube`, edit the JSON, commit |
 | Skip an app | `"enabled": false` |
@@ -241,7 +241,7 @@ Watch the repository (Releases only) to get notified, then install each new APK 
 <summary><b>The app says it isn't compatible with my device.</b></summary>
 <br>
 
-Releases are built for **arm64-v8a**. For 32-bit devices, build your own with `"arch": "armeabi-v7a"`.
+Download the other build. Releases include both **arm64-v8a** (most modern phones) and **armeabi-v7a** (older 32-bit devices), and the architecture is at the end of each file name.
 
 </details>
 

@@ -1,5 +1,5 @@
 {
-  "arch": "arm64-v8a",
+  "archs": ["arm64-v8a", "armeabi-v7a"],
   "channel": "stable",
   "release_prefix": "patches-",
   "sources": {

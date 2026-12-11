@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+- Multi-architecture builds: `archs` in `config/apps.json` (default `arm64-v8a` and `armeabi-v7a`) produces one APK per app and architecture in every release. The single `arch` key still works.
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

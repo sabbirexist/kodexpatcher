@@ -23,15 +23,16 @@ if [ "${FORCE:-false}" = "true" ]; then
   gh release delete "$RELEASE_TAG" --yes --cleanup-tag "${repo_args[@]}" >/dev/null 2>&1 || true
 fi
 
-arch=$(cfg arch)
+archs=$(arch_list | paste -sd, - | sed 's/,/, /g')
 notes="$WORK_DIR/release-notes.md"
 {
-  echo "Built with Morphe patches \`$PATCHES_TAG\` and CLI \`$CLI_TAG\` (\`$arch\`)."
+  echo "Built with Morphe patches \`$PATCHES_TAG\` and CLI \`$CLI_TAG\` (\`$archs\`)."
   echo
   echo "### Included"
   cat "$WORK_DIR/notes.md"
   echo
   echo "### Install"
+  echo "- Pick the APK ending in \`arm64-v8a\` for most modern phones, or \`armeabi-v7a\` for older 32-bit devices."
   echo "- Non-root: install ReVanced GmsCore or Morphe MicroG-RE first, then the APK."
   echo "- Verify downloads against \`SHA256SUMS\`."
   echo "- Keep using the same signing key, or Android will refuse to update over an older build."

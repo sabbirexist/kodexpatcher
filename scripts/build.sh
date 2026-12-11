@@ -38,7 +38,8 @@ if ! compgen -G "$TOOLS_DIR/*.mpp" >/dev/null; then
 fi
 resolve_tools
 
-arch=$(cfg arch)
+mapfile -t archs < <(arch_list)
+[ "${#archs[@]}" -gt 0 ] || die "No archs in $CONFIG_FILE"
 ids=("$@")
 if [ "${#ids[@]}" -eq 0 ]; then
   mapfile -t ids < <(app_ids)
@@ -58,10 +59,11 @@ for id in "${ids[@]}"; do
   [ -n "$version" ] || die "Could not detect a $name version. Pin one with PINS=\"$id=<version>\"."
   info "$name: using stock version $version"
 
-  apk=$(bash "$SCRIPT_DIR/fetch-apk.sh" "$id" "$package" "$version")
-  bash "$SCRIPT_DIR/patch-app.sh" "$id" "$apk" "$DIST_DIR/$id-$version-$arch.apk"
-
-  printf -- '- %s %s\n' "$name" "$version" >> "$WORK_DIR/notes.md"
+  for arch in "${archs[@]}"; do
+    apk=$(bash "$SCRIPT_DIR/fetch-apk.sh" "$id" "$package" "$version" "$arch")
+    bash "$SCRIPT_DIR/patch-app.sh" "$id" "$apk" "$DIST_DIR/$id-$version-$arch.apk" "$arch"
+    printf -- '- %s %s (%s)\n' "$name" "$version" "$arch" >> "$WORK_DIR/notes.md"
+  done
   group_end
 done
 
